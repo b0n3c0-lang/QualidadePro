@@ -265,6 +265,26 @@ td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: midd
 
 #toast.show { visibility: visible; opacity: 1; }
 
+
+/* ---- Janela (modal) do fechamento de período ---- */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px); z-index: 500; display: none; align-items: center; justify-content: center; padding: 16px; }
+.modal-overlay.ativo { display: flex; }
+.modal-box { background: var(--surface); width: 100%; max-width: 420px; max-height: 92vh; overflow-y: auto; border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-md); border: 1px solid var(--border); }
+.preview-periodo { font-size: 12px; font-weight: 600; padding: 10px 12px; border-radius: 10px; margin: 4px 0 14px; line-height: 1.5; white-space: pre-line; background: var(--background); color: var(--text-muted); border: 1px dashed var(--border); }
+.preview-periodo.ok { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+.preview-periodo.erro { background: #FEF2F2; border-color: #FECACA; color: #B91C1C; }
+.periodo-linha { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+.periodo-linha .info { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+.periodo-linha .info strong { color: var(--text-main); font-size: 12px; }
+
+/* ---- Aviso de nova versão do app ---- */
+#update-banner { display: none; position: fixed; left: 0; right: 0; margin: 0 auto; width: calc(100% - 24px); max-width: 576px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 400; background: var(--forest); color: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+#update-banner.ativo { display: flex; }
+#update-banner .upd-texto { flex: 1; line-height: 1.3; }
+#update-banner button { border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px; }
+#update-banner .upd-ok { background: #fff; color: var(--forest); padding: 9px 14px; }
+#update-banner .upd-x { background: transparent; color: #fff; padding: 6px 8px; font-size: 16px; opacity: 0.85; }
+
 </style>
 
 </head>
@@ -1002,6 +1022,30 @@ Identificação do Inspetor
 
 </div>
 
+<div class="card" style="border: 2px solid var(--primary); background: rgba(15,76,129,0.04);">
+
+<div class="card-title" style="color: var(--primary);">
+
+<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-3px;margin-right:4px;"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+
+Atualização do App
+
+</div>
+
+<p style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Versão instalada neste aparelho: <strong id="app-versao-txt">-</strong></p>
+
+<p style="font-size: 11px; color: var(--text-muted); margin-bottom: 12px;" id="app-ultima-verificacao">Ainda não verificado nesta sessão.</p>
+
+<p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">O app avisa sozinho quando há versão nova (aparece uma faixa verde na tela). Se a faixa não aparecer, toque no botão abaixo — ele confere e atualiza na hora.</p>
+
+<button class="btn btn-primary" id="btn-verificar-update" onclick="verificarAtualizacaoApp(true)">🔄 Verificar atualização agora</button>
+
+<button class="btn" style="background: var(--text-muted); color: white; margin-bottom: 0; font-size: 11px;" onclick="forcarAtualizacaoCompleta()">Forçar atualização completa (limpa o cache do app)</button>
+
+</div>
+
+
+
 <div class="card" style="border: 2px solid #D97706; background: rgba(217,119,6,0.04);">
 
 <div class="card-title" style="color: #D97706;">
@@ -1014,11 +1058,11 @@ Fechamento de Período
 
 <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;" id="periodo-atual-info">Carregando informações do período...</p>
 
-<p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">Ao fechar o período atual, um backup automático é gerado e o Dashboard começa a contar do zero (Auditorias, Pendentes etc.) para o período novo. <strong>Nenhuma avaliação é apagada</strong> — o histórico completo continua disponível para consulta e pode ser reaberto a qualquer momento pelo seletor de período no Dashboard.</p>
+<p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">Escolha a <strong>data inicial</strong> e a <strong>data final</strong> do período (ex.: 20/08 a 24/09). Um backup é baixado e o Dashboard passa a mostrar como período atual tudo que vem <strong>depois</strong> da data final. <strong>Nenhuma avaliação é apagada</strong> — todo o histórico continua disponível pelo seletor de período do Dashboard (inclusive &quot;Todo o histórico&quot;).</p>
 
-<button class="btn btn-primary" style="background: #D97706;" onclick="fecharPeriodoAtual()">
+<button class="btn btn-primary" style="background: #D97706;" onclick="abrirModalPeriodo()">
 
-<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:middle;margin-right:6px;"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Fechar Período Atual
+<svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:middle;margin-right:6px;"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Fechar um Período
 
 </button>
 
@@ -1156,6 +1200,27 @@ Qualidade SP3 Enterprise, desenvolvido por <strong>FonTech Soluções Florestais
 </div>
 
 
+<div id="update-banner" role="status">
+<span class="upd-texto">🔄 <strong>Nova versão disponível!</strong><br><span style="font-weight:500; opacity:0.9;">Atualize para ter as últimas correções.</span></span>
+<button class="upd-ok" onclick="aplicarAtualizacaoApp()">Atualizar</button>
+<button class="upd-x" onclick="dispensarBannerAtualizacao()" aria-label="Depois">✕</button>
+</div>
+
+<div class="modal-overlay" id="modal-periodo" onclick="if(event.target === this) fecharModalPeriodo()">
+<div class="modal-box">
+<div class="card-title" id="modal-periodo-titulo" style="color:#D97706;">Fechar Período</div>
+<p style="font-size:11px; color:var(--text-muted); margin-bottom:14px;">Escolha a data inicial e a data final do período. As duas datas fazem parte dele. Exemplo: 20/08 a 24/09.</p>
+<div class="form-group"><label>Nome do período</label><input type="text" id="per-nome" maxlength="60" placeholder="Ex: Setembro/2026"></div>
+<div class="form-grid" style="margin-bottom:6px;">
+<div class="form-group" style="margin-bottom:0;"><label>Data inicial</label><input type="date" id="per-ini" onchange="atualizarPreviewPeriodo()" oninput="atualizarPreviewPeriodo()"></div>
+<div class="form-group" style="margin-bottom:0;"><label>Data final</label><input type="date" id="per-fim" onchange="atualizarPreviewPeriodo()" oninput="atualizarPreviewPeriodo()"></div>
+</div>
+<div id="per-preview" class="preview-periodo">Escolha as datas...</div>
+<button class="btn btn-primary" id="btn-per-salvar" style="background:#D97706;" onclick="salvarPeriodoDoModal()">Fechar período e gerar backup</button>
+<button class="btn" style="background:var(--text-muted); color:white; margin-bottom:0;" onclick="fecharModalPeriodo()">Cancelar</button>
+</div>
+</div>
+
 <div id="toast">Mensagem da Nuvem</div>
 
 
@@ -1181,6 +1246,10 @@ firebase.auth().signInAnonymously().catch(err => console.warn('Falha no login an
 const COL_INSPECOES = 'qualidade_inspecoes';
 const COL_OPERADORES = 'qualidade_operadores';
 const COL_MAQUINAS = 'qualidade_maquinas';
+const COL_PERIODOS = 'qualidade_periodos';
+// Versão só informativa (aparece em Configurações > Atualização do App). A detecção de versão nova
+// NÃO depende dela: o app compara o próprio código com o publicado no servidor.
+const APP_VERSAO = '1.9';
 
 
 
@@ -1249,6 +1318,13 @@ if(!localStorage.getItem('qp_maquinas_v17')) localStorage.setItem('qp_maquinas_v
 // O código antigo fazia data.split('-').reverse().join('/') pra qualquer um desses casos, o que
 // funciona no primeiro formato mas embaralha completamente o segundo (ex: vira "01T00:00:00.000Z/08/2026").
 // Por isso a data "voltava a bagunçar" especificamente nos apontamentos que já passaram pela nuvem.
+// Data de HOJE no fuso do aparelho (AAAA-MM-DD). toISOString() usa UTC e, no Brasil,
+// depois das 21h já devolve o dia seguinte — o que gravava auditorias noturnas com data errada.
+function hojeLocalISO() {
+const d = new Date();
+return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
 function formatarDataBR(dataStr) {
 if(!dataStr) return '-';
 const s = String(dataStr).trim();
@@ -1632,7 +1708,7 @@ let cursor = e.target.result;
 
 if(cursor) { baseInspecoesLocal.push(cursor.value); cursor.continue(); }
 
-else { renderizarDashboard(); }
+else { preencherSeletorPeriodo(); renderizarDashboard(); }
 
 };
 
@@ -1667,7 +1743,7 @@ if(viewId === 'dashboard') renderizarDashboard();
 
 if(viewId === 'por-up') renderizarQualidadePorUP();
 
-if(viewId === 'configuracoes') atualizarInfoPeriodoAtual();
+if(viewId === 'configuracoes') { atualizarInfoPeriodoAtual(); atualizarTextoVersaoApp(); }
 
 }
 
@@ -1999,7 +2075,7 @@ document.getElementById('inp-maquina').value = maquina;
 
 document.getElementById('op-np-badge').innerText = 'NP Suzano: ' + np;
 
-document.getElementById('inp-data').value = new Date().toISOString().split('T')[0];
+document.getElementById('inp-data').value = hojeLocalISO();
 
 document.getElementById('inp-up').value = '';
 
@@ -2031,7 +2107,7 @@ document.getElementById('inp-maquina').value = av.maquina || '';
 
 document.getElementById('op-np-badge').innerText = 'NP Suzano: ' + (av.np || 'S/N');
 
-document.getElementById('inp-data').value = av.data ? String(av.data).substring(0,10) : new Date().toISOString().split('T')[0];
+document.getElementById('inp-data').value = av.data ? String(av.data).substring(0,10) : hojeLocalISO();
 
 document.getElementById('inp-up').value = av.up || '';
 
@@ -2042,6 +2118,8 @@ atualizarStatus();
 document.getElementById('inp-med1').value = av.med1 || '';
 
 document.getElementById('inp-med2').value = av.med2 || '';
+
+document.getElementById('inp-aprov').value = av.aprov || '';
 
 document.getElementById('inp-toco').value = av.toco || '';
 
@@ -2182,7 +2260,7 @@ nota: document.getElementById('inp-nota').value, statusNota: document.getElement
 
 inspetor: localStorage.getItem('qp_inspetor') || "Visitante",
 
-med1: document.getElementById('inp-med1').value.trim(), med2: document.getElementById('inp-med2').value.trim(), toco: document.getElementById('inp-toco').value.trim(),
+med1: document.getElementById('inp-med1').value.trim(), med2: document.getElementById('inp-med2').value.trim(), aprov: document.getElementById('inp-aprov').value.trim(), toco: document.getElementById('inp-toco').value.trim(),
 
 casca: getRadio('casca'), cascaQtd: document.getElementById('inp-qtd-casca').value.trim(),
 
@@ -2230,6 +2308,32 @@ if (navigator.onLine) sincronizarComNuvem(true);
 // aparelho onde foram tiradas, exatamente como já era na sincronização antiga com
 // o Sheets (esse comportamento não é uma regressão, é a mesma limitação de antes).
 
+// --- Fila de exclusões: se apagar offline (ou a nuvem falhar), o item NÃO volta no próximo sync ---
+function getExclusoesPendentes() { try { return JSON.parse(localStorage.getItem('qp_exclusoes_pendentes')) || []; } catch(e) { return []; } }
+function setExclusoesPendentes(lista) { localStorage.setItem('qp_exclusoes_pendentes', JSON.stringify(lista)); }
+function idEmExclusaoPendente(col, id) { return getExclusoesPendentes().some(x => x.col === col && String(x.id) === String(id)); }
+function registrarExclusaoNuvem(col, id) {
+    const lista = getExclusoesPendentes();
+    if(!lista.some(x => x.col === col && String(x.id) === String(id))) lista.push({ col, id: String(id) });
+    setExclusoesPendentes(lista);
+    if(navigator.onLine && db) processarExclusoesPendentes().catch(err => console.warn('Exclusão na nuvem ficou na fila:', err));
+}
+async function processarExclusoesPendentes() {
+    for(const item of getExclusoesPendentes()) {
+        try {
+            await firestore.collection(item.col).doc(item.id).delete();
+            setExclusoesPendentes(getExclusoesPendentes().filter(x => !(x.col === item.col && x.id === item.id)));
+        } catch(err) { console.warn('Não foi possível excluir na nuvem agora (tenta no próximo sync):', item, err); }
+    }
+}
+
+// Remove campos undefined (o Firestore rejeita) antes de gravar
+function limparUndefinedParaFirestore(obj) {
+    const out = {};
+    Object.keys(obj).forEach(k => { if(obj[k] !== undefined) out[k] = obj[k]; });
+    return out;
+}
+
 async function pushInspecoesPendentes() {
     return new Promise((resolve, reject) => {
         db.transaction(["inspecoes"], "readonly").objectStore("inspecoes").getAll().onsuccess = async e => {
@@ -2239,7 +2343,7 @@ async function pushInspecoesPendentes() {
                 const batch = firestore.batch();
                 pendentes.forEach(av => {
                     const { fotos, ...semFotos } = av;
-                    batch.set(firestore.collection(COL_INSPECOES).doc(av.idAvaliacao), semFotos, { merge: true });
+                    batch.set(firestore.collection(COL_INSPECOES).doc(av.idAvaliacao), limparUndefinedParaFirestore(semFotos), { merge: true });
                 });
                 await batch.commit();
                 const tx = db.transaction(["inspecoes"], "readwrite");
@@ -2270,18 +2374,25 @@ async function pullInspecoesDaNuvem() {
         const tx = db.transaction(["inspecoes"], "readwrite");
         const store = tx.objectStore("inspecoes");
         snapshot.forEach(doc => {
+            if(idEmExclusaoPendente(COL_INSPECOES, doc.id)) return; // foi excluída aqui e a nuvem ainda não removeu
             const row = doc.data();
             const npNuvem = row.np || ''; const nomeNuvem = row.nome || '';
             const opResolvido = (row.operadorId && baseOperadoresLocal.find(o => String(o.id) === String(row.operadorId)))
                 || (npNuvem && baseOperadoresLocal.find(o => o.np && String(o.np) === String(npNuvem)))
                 || baseOperadoresLocal.find(o => o.nome === nomeNuvem) || null;
-            store.put({
-                ...row,
-                idAvaliacao: doc.id,
-                operadorId: opResolvido ? opResolvido.id : (row.operadorId ?? null),
-                fotos: fotosPorId[doc.id] || [],
-                synced: true
-            });
+            // Lê o registro local DENTRO da transação: se ele tem edição ainda não enviada
+            // (synced:false), não sobrescreve — senão uma edição feita durante o sync se perdia.
+            store.get(doc.id).onsuccess = ev => {
+                const local = ev.target.result;
+                if(local && local.synced === false) return;
+                store.put({
+                    ...row,
+                    idAvaliacao: doc.id,
+                    operadorId: opResolvido ? opResolvido.id : (row.operadorId ?? null),
+                    fotos: (local && local.fotos && local.fotos.length) ? local.fotos : (fotosPorId[doc.id] || []),
+                    synced: true
+                });
+            };
         });
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
@@ -2291,7 +2402,7 @@ async function pullInspecoesDaNuvem() {
 async function pushOperadoresPendentes() {
     if(baseOperadoresLocal.length === 0) return;
     const batch = firestore.batch();
-    baseOperadoresLocal.forEach(op => batch.set(firestore.collection(COL_OPERADORES).doc(String(op.id)), op, { merge: true }));
+    baseOperadoresLocal.forEach(op => batch.set(firestore.collection(COL_OPERADORES).doc(String(op.id)), limparUndefinedParaFirestore(op), { merge: true }));
     await batch.commit();
 }
 
@@ -2300,7 +2411,7 @@ async function pullOperadoresDaNuvem() {
     if(snapshot.empty) return;
     const porId = {};
     baseOperadoresLocal.forEach(op => porId[op.id] = op);
-    snapshot.forEach(doc => { const d = doc.data(); porId[d.id] = d; });
+    snapshot.forEach(doc => { if(idEmExclusaoPendente(COL_OPERADORES, doc.id)) return; const d = doc.data(); porId[d.id] = d; });
     baseOperadoresLocal = Object.values(porId).sort((a,b) => a.id - b.id);
     localStorage.setItem('qp_operadores_v17', JSON.stringify(baseOperadoresLocal));
 }
@@ -2308,7 +2419,7 @@ async function pullOperadoresDaNuvem() {
 async function pushMaquinasPendentes() {
     if(baseMaquinasLocal.length === 0) return;
     const batch = firestore.batch();
-    baseMaquinasLocal.forEach(m => batch.set(firestore.collection(COL_MAQUINAS).doc(m.nome.replace(/\//g, '_')), m, { merge: true }));
+    baseMaquinasLocal.forEach(m => batch.set(firestore.collection(COL_MAQUINAS).doc(m.nome.replace(/\//g, '_')), limparUndefinedParaFirestore(m), { merge: true }));
     await batch.commit();
 }
 
@@ -2317,28 +2428,46 @@ async function pullMaquinasDaNuvem() {
     if(snapshot.empty) return;
     const porNome = {};
     baseMaquinasLocal.forEach(m => porNome[m.nome] = m);
-    snapshot.forEach(doc => { const d = doc.data(); porNome[d.nome] = d; });
+    snapshot.forEach(doc => { if(idEmExclusaoPendente(COL_MAQUINAS, doc.id)) return; const d = doc.data(); porNome[d.nome] = d; });
     baseMaquinasLocal = Object.values(porNome).sort((a,b) => a.nome.localeCompare(b.nome));
     localStorage.setItem('qp_maquinas_v17', JSON.stringify(baseMaquinasLocal));
 }
 
+let syncEmAndamento = false, syncPedidoDuranteExecucao = false;
 async function sincronizarComNuvem(silent = false) {
+    // Fila simples: se já há um sync rodando, agenda UM novo para logo depois (nada se perde)
+    if(!db) return; // banco local ainda abrindo (ex.: internet voltou logo ao abrir o app)
+    if(syncEmAndamento) { syncPedidoDuranteExecucao = true; return; }
+    syncEmAndamento = true;
+    try { await executarSincronizacao(silent); }
+    finally {
+        syncEmAndamento = false;
+        if(syncPedidoDuranteExecucao) { syncPedidoDuranteExecucao = false; sincronizarComNuvem(true); }
+    }
+}
+
+async function executarSincronizacao(silent = false) {
     let btn = document.getElementById('btn-sync-nuvem');
     let textoOriginal = btn ? btn.innerHTML : "🔄 Sincronizar com o Firebase";
     if(btn) { btn.innerHTML = "⏳ A sincronizar..."; btn.style.opacity = "0.7"; btn.disabled = true; }
     if(silent) mostrarToast("⏳ A sincronizar dados em segundo plano...");
 
     try {
+        await processarExclusoesPendentes();
         const qtdEnviada = await pushInspecoesPendentes();
         await pushOperadoresPendentes();
         await pushMaquinasPendentes();
         await pullInspecoesDaNuvem();
         await pullOperadoresDaNuvem();
         await pullMaquinasDaNuvem();
+        // Períodos num bloco à parte: se a nuvem recusar a coleção, o restante da sincronização NÃO é afetado
+        try { await pushPeriodosPendentes(); await pullPeriodosDaNuvem(); }
+        catch(errPer) { console.warn('Períodos não sincronizaram (seguem salvos só neste aparelho):', errPer); }
 
         sincronizarEAtualizarDashboard();
         preencherFiltrosDashboard();
         preencherSeletorPeriodo();
+        atualizarInfoPeriodoAtual();
         renderizarTabelaOperadoresCRUD();
         renderizarTabelaMaquinasCRUD();
         atualizarDropdownsDeMaquinas();
@@ -2385,97 +2514,269 @@ selMaq.value = valMaq || "";
 
 
 // ---------- Fechamento de Período ----------
-// Modelo: guardamos apenas a DATA DE INÍCIO do período aberto (qp_periodo_inicio).
-// "Período atual" = toda avaliação com av.data >= essa data. Ao fechar, gravamos um
-// registro leve em qp_periodos_fechados (rótulo + intervalo de datas + contagem) e
-// avançamos qp_periodo_inicio para hoje. NADA é apagado do IndexedDB — o histórico
-// completo continua acessível a qualquer momento pelo seletor de período no Dashboard.
+// Modelo (v1.9): cada período fechado guarda DATA INICIAL e DATA FINAL, as duas INCLUSIVAS
+// (ex.: 20/08 a 24/09 inclui as avaliações dos dois dias). O "período atual" é tudo que vem
+// DEPOIS da data final do último período fechado (ou todo o histórico, se nada foi fechado).
+// NADA é apagado — o seletor do Dashboard também tem "Todo o histórico".
+// Os períodos sincronizam pelo Firebase (coleção qualidade_periodos) para todos os aparelhos
+// verem o mesmo fechamento. Se a nuvem recusar (regras do Firestore), seguem só neste aparelho.
 
-function getPeriodoInicio() {
-    return localStorage.getItem('qp_periodo_inicio') || '2000-01-01';
+const REGEX_DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+function dataISO10(av) { return String((av && av.data) || '').substring(0, 10); }
+
+function somarDiasISO(iso, n) {
+    const [y, m, d] = String(iso).substring(0, 10).split('-').map(Number);
+    const dt = new Date(y, m - 1, d + n);
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+}
+
+function escHTML(t) {
+    return String(t === undefined || t === null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function periodoValido(p) {
+    return !!p && typeof p.id === 'string' && /^[\w-]+$/.test(p.id) && typeof p.label === 'string'
+        && REGEX_DATA_ISO.test(p.dataInicio || '') && REGEX_DATA_ISO.test(p.dataFim || '');
+}
+
+function lerPeriodosBrutos() {
+    try { const v = JSON.parse(localStorage.getItem('qp_periodos_fechados')); return Array.isArray(v) ? v : []; }
+    catch (e) { return []; }
+}
+
+// Pura (não mexe no localStorage): descobre onde começa o período atual
+function calcularInicioAtual(lista) {
+    const fins = lista.filter(p => p && REGEX_DATA_ISO.test(p.dataFim || '')).map(p => p.dataFim).sort();
+    return fins.length ? somarDiasISO(fins[fins.length - 1], 1) : '2000-01-01';
+}
+
+function setPeriodosFechados(lista) {
+    localStorage.setItem('qp_periodos_fechados', JSON.stringify(lista));
+    localStorage.setItem('qp_periodo_inicio', calcularInicioAtual(lista)); // só por compatibilidade
 }
 
 function getPeriodosFechados() {
-    return JSON.parse(localStorage.getItem('qp_periodos_fechados')) || [];
+    let mudou = false;
+    const lista = lerPeriodosBrutos().map((p, i) => {
+        if (!p || typeof p !== 'object') return null;
+        if (p.id) return p;
+        // Período salvo pela versão antiga: sem "id" e com dataFim "exclusiva" (o dia do fechamento,
+        // que já pertencia ao período seguinte). Converte para o modelo novo (data final inclusiva).
+        mudou = true;
+        const base = new Date(p.fechadoEm).getTime();
+        return { ...p, id: 'PER-' + (isNaN(base) ? 'LEG' + i : base), dataFim: somarDiasISO(p.dataFim, -1) };
+    }).filter(periodoValido);
+    if (mudou) setPeriodosFechados(lista);
+    return lista;
 }
 
+function getPeriodoInicio() { return calcularInicioAtual(getPeriodosFechados()); }
+
 function filtrarPorPeriodo(lista, valorSelect) {
-    if(!valorSelect || valorSelect === 'atual') {
+    if (valorSelect === 'todos') return lista;
+    if (!valorSelect || valorSelect === 'atual') {
         const inicio = getPeriodoInicio();
-        return lista.filter(av => (av.data || '') >= inicio);
+        return lista.filter(av => dataISO10(av) >= inicio);
     }
-    const periodos = getPeriodosFechados();
-    const p = periodos[parseInt(valorSelect)];
-    if(!p) return lista;
-    return lista.filter(av => (av.data || '') >= p.dataInicio && (av.data || '') < p.dataFim);
+    const p = getPeriodosFechados().find(x => x.id === valorSelect);
+    if (!p) return lista;
+    return lista.filter(av => { const d = dataISO10(av); return d >= p.dataInicio && d <= p.dataFim; });
+}
+
+function contarAvaliacoesNoIntervalo(ini, fim) {
+    return baseInspecoesLocal.filter(av => { const d = dataISO10(av); return d >= ini && d <= fim; }).length;
 }
 
 function preencherSeletorPeriodo() {
     const sel = document.getElementById('dash-filtro-periodo');
-    if(!sel) return;
+    if (!sel) return;
     const valorAtual = sel.value;
-    const periodos = getPeriodosFechados();
-    let html = '<option value="atual">Período atual (em aberto)</option>';
-    periodos.forEach((p, i) => {
-        html += `<option value="${i}">${p.label} — ${p.totalAvaliacoes} aval.</option>`;
+    const periodos = [...getPeriodosFechados()].sort((a, b) => b.dataInicio.localeCompare(a.dataInicio));
+    let html = periodos.length === 0
+        ? '<option value="atual">Período atual (todo o histórico)</option>'
+        : `<option value="atual">Período atual (a partir de ${formatarDataBR(getPeriodoInicio())})</option>`;
+    periodos.forEach(p => {
+        html += `<option value="${escHTML(p.id)}">${escHTML(p.label)} (${formatarDataBR(p.dataInicio).substring(0, 5)} a ${formatarDataBR(p.dataFim).substring(0, 5)}) — ${contarAvaliacoesNoIntervalo(p.dataInicio, p.dataFim)} aval.</option>`;
     });
+    if (periodos.length > 0) html += '<option value="todos">Todo o histórico (sem filtro)</option>';
     sel.innerHTML = html;
-    sel.value = valorAtual || 'atual';
+    sel.value = Array.from(sel.options).some(o => o.value === valorAtual) ? valorAtual : 'atual';
 }
 
 function atualizarInfoPeriodoAtual() {
-    const el = document.getElementById('periodo-atual-info');
-    if(!el) return;
-    const inicio = getPeriodoInicio();
-    const qtd = baseInspecoesLocal.filter(av => (av.data || '') >= inicio).length;
-    el.innerHTML = `Período atual aberto desde <strong>${formatarDataBR(inicio)}</strong>, com <strong>${qtd}</strong> avaliação(ões) registrada(s) até agora.`;
-
     const periodos = getPeriodosFechados();
-    const listaEl = document.getElementById('lista-periodos-fechados');
-    if(!listaEl) return;
-    if(periodos.length === 0) {
-        listaEl.innerHTML = '<p style="font-size:11px; color:var(--text-muted);">Nenhum período fechado ainda.</p>';
-    } else {
-        listaEl.innerHTML = '<p style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:6px; text-transform:uppercase;">Períodos fechados</p>' +
-            [...periodos].reverse().map(p =>
-                `<div style="font-size:11px; color:var(--text-muted); padding:6px 0; border-top:1px solid var(--border);">${p.label} — ${formatarDataBR(p.dataInicio)} a ${formatarDataBR(p.dataFim)} — ${p.totalAvaliacoes} aval.</div>`
-            ).join('');
+    const el = document.getElementById('periodo-atual-info');
+    if (el) {
+        const qtd = filtrarPorPeriodo(baseInspecoesLocal, 'atual').length;
+        el.innerHTML = periodos.length === 0
+            ? `Nenhum período fechado ainda. O período atual abrange todo o histórico, com <strong>${qtd}</strong> avaliação(ões).`
+            : `Período atual: a partir de <strong>${formatarDataBR(getPeriodoInicio())}</strong>, com <strong>${qtd}</strong> avaliação(ões) registrada(s) até agora.`;
     }
+    const listaEl = document.getElementById('lista-periodos-fechados');
+    if (!listaEl) return;
+    if (periodos.length === 0) { listaEl.innerHTML = '<p style="font-size:11px; color:var(--text-muted);">Nenhum período fechado ainda.</p>'; return; }
+    listaEl.innerHTML = '<p style="font-size:11px; font-weight:700; color:var(--text-muted); margin-bottom:2px; text-transform:uppercase;">Períodos fechados</p>' +
+        [...periodos].sort((a, b) => b.dataInicio.localeCompare(a.dataInicio)).map(p => `
+<div class="periodo-linha">
+<div class="info"><strong>${escHTML(p.label)}</strong><br>${formatarDataBR(p.dataInicio)} a ${formatarDataBR(p.dataFim)} — ${contarAvaliacoesNoIntervalo(p.dataInicio, p.dataFim)} aval.</div>
+<div style="display:flex; gap:4px; flex-shrink:0;"><button class="btn-ico" style="background:var(--primary);color:white;" onclick="abrirModalPeriodo('${escHTML(p.id)}')">✏️</button><button class="btn-ico btn-ico-danger" style="margin-right:0;" onclick="removerPeriodo('${escHTML(p.id)}')">✕</button></div>
+</div>`).join('');
 }
 
-function fecharPeriodoAtual() {
-    const inicio = getPeriodoInicio();
-    const hojeISO = new Date().toISOString().split('T')[0];
-    const dadosPeriodo = baseInspecoesLocal.filter(av => (av.data || '') >= inicio);
+// ----- Janela de fechamento / edição -----
+let periodoEditandoId = null;
+let rotuloAutomaticoAtual = '';
 
-    if(dadosPeriodo.length === 0) {
-        if(!confirm('Ainda não há nenhuma avaliação registrada neste período. Deseja mesmo fechá-lo e iniciar um período novo?')) return;
+function rotuloAutomaticoPeriodo(ini, fim) {
+    return (REGEX_DATA_ISO.test(ini || '') && REGEX_DATA_ISO.test(fim || '')) ? `Período ${formatarDataBR(ini)} a ${formatarDataBR(fim)}` : '';
+}
+
+function inicioPadraoNovoPeriodo() {
+    if (getPeriodosFechados().length > 0) return getPeriodoInicio(); // dia seguinte ao último fechamento
+    const datas = baseInspecoesLocal.map(dataISO10).filter(d => REGEX_DATA_ISO.test(d)).sort();
+    return datas[0] || hojeLocalISO();
+}
+
+function abrirModalPeriodo(id) {
+    const p = id ? getPeriodosFechados().find(x => x.id === id) : null;
+    if (id && !p) { alert('Período não encontrado.'); return; }
+    periodoEditandoId = p ? p.id : null;
+    const ini = p ? p.dataInicio : inicioPadraoNovoPeriodo();
+    const fim = p ? p.dataFim : hojeLocalISO();
+    document.getElementById('per-ini').value = ini;
+    document.getElementById('per-fim').value = fim;
+    rotuloAutomaticoAtual = rotuloAutomaticoPeriodo(ini, fim);
+    document.getElementById('per-nome').value = p ? p.label : rotuloAutomaticoAtual;
+    document.getElementById('modal-periodo-titulo').innerText = p ? 'Editar Período' : 'Fechar Período';
+    document.getElementById('btn-per-salvar').innerText = p ? 'Salvar alterações' : 'Fechar período e gerar backup';
+    document.getElementById('modal-periodo').classList.add('ativo');
+    atualizarPreviewPeriodo();
+}
+
+function fecharModalPeriodo() {
+    document.getElementById('modal-periodo').classList.remove('ativo');
+    periodoEditandoId = null;
+}
+
+function validarIntervaloPeriodo(ini, fim, ignorarId) {
+    if (!REGEX_DATA_ISO.test(ini || '') || !REGEX_DATA_ISO.test(fim || '')) return { ok: false, erro: 'Escolha a data inicial e a data final.' };
+    if (ini > fim) return { ok: false, erro: 'A data inicial não pode ser depois da data final.' };
+    if (fim > hojeLocalISO()) return { ok: false, erro: 'A data final não pode ser uma data futura.' };
+    const conflito = getPeriodosFechados().find(q => q.id !== ignorarId && q.dataInicio <= q.dataFim && ini <= q.dataFim && fim >= q.dataInicio);
+    if (conflito) return { ok: false, erro: `Esse intervalo se sobrepõe ao período "${conflito.label}" (${formatarDataBR(conflito.dataInicio)} a ${formatarDataBR(conflito.dataFim)}). Ajuste as datas ou edite/remova o outro período.` };
+    return { ok: true, qtd: contarAvaliacoesNoIntervalo(ini, fim) };
+}
+
+function atualizarPreviewPeriodo() {
+    const iniEl = document.getElementById('per-ini'), fimEl = document.getElementById('per-fim'), nomeEl = document.getElementById('per-nome');
+    const box = document.getElementById('per-preview'), btn = document.getElementById('btn-per-salvar');
+    // Enquanto o nome ainda é o automático, ele acompanha as datas; se a pessoa digitou o dela, respeita.
+    if (!nomeEl.value.trim() || nomeEl.value === rotuloAutomaticoAtual) {
+        const novo = rotuloAutomaticoPeriodo(iniEl.value, fimEl.value);
+        if (novo) { nomeEl.value = novo; rotuloAutomaticoAtual = novo; }
     }
+    const v = validarIntervaloPeriodo(iniEl.value, fimEl.value, periodoEditandoId);
+    btn.disabled = !v.ok;
+    btn.style.opacity = v.ok ? '1' : '0.5';
+    if (!v.ok) { box.className = 'preview-periodo erro'; box.innerText = '⚠️ ' + v.erro; return; }
+    const outros = getPeriodosFechados().filter(q => q.id !== periodoEditandoId).concat([{ dataInicio: iniEl.value, dataFim: fimEl.value }]);
+    box.className = 'preview-periodo ok';
+    box.innerText = (v.qtd === 0 ? '⚠️ Nenhuma avaliação encontrada neste intervalo.' : `✅ ${v.qtd} avaliação(ões) entre ${formatarDataBR(iniEl.value)} e ${formatarDataBR(fimEl.value)}.`)
+        + `\nO período atual passará a começar em ${formatarDataBR(calcularInicioAtual(outros))}.`;
+}
 
-    const sugestao = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-    const rotulo = prompt('Nome para o período que está sendo fechado:', sugestao);
-    if(rotulo === null || rotulo.trim() === '') return;
-
-    if(!confirm(`Confirma o fechamento de "${rotulo}" com ${dadosPeriodo.length} avaliação(ões)?\n\nUm backup deste período será baixado automaticamente. O Dashboard vai zerar as métricas para o período novo, mas nenhuma avaliação é apagada — tudo continua no histórico.`)) return;
-
-    const backupPeriodo = {
-        periodo: rotulo, dataInicio: inicio, dataFim: hojeISO, fechadoEm: new Date().toISOString(),
-        inspecoes: dadosPeriodo, operadores: baseOperadoresLocal, maquinas: baseMaquinasLocal
-    };
+function baixarBackupPeriodo(nome, ini, fim, dados) {
+    const backup = { periodo: nome, dataInicio: ini, dataFim: fim, fechadoEm: new Date().toISOString(), inspecoes: dados, operadores: baseOperadoresLocal, maquinas: baseMaquinasLocal };
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(backupPeriodo, null, 2)], { type: 'application/json' }));
-    a.download = `QualidadeSP3_Periodo_${rotulo.trim().replace(/[^a-zA-Z0-9]/g,'_')}.json`;
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
+    a.download = `QualidadeSP3_Periodo_${nome.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
 
-    const periodos = getPeriodosFechados();
-    periodos.push({ label: rotulo.trim(), dataInicio: inicio, dataFim: hojeISO, fechadoEm: new Date().toISOString(), totalAvaliacoes: dadosPeriodo.length });
-    localStorage.setItem('qp_periodos_fechados', JSON.stringify(periodos));
-    localStorage.setItem('qp_periodo_inicio', hojeISO);
+function salvarPeriodoDoModal() {
+    const nome = document.getElementById('per-nome').value.trim();
+    const ini = document.getElementById('per-ini').value;
+    const fim = document.getElementById('per-fim').value;
+    const v = validarIntervaloPeriodo(ini, fim, periodoEditandoId);
+    if (!v.ok) { alert(v.erro); return; }
+    if (!nome) { alert('Dê um nome ao período.'); return; }
+    const lista = getPeriodosFechados();
 
-    mostrarToast(`✅ Período "${rotulo}" fechado. Novo período iniciado hoje.`);
+    if (periodoEditandoId) {
+        const idx = lista.findIndex(p => p.id === periodoEditandoId);
+        if (idx < 0) { alert('Período não encontrado.'); fecharModalPeriodo(); return; }
+        lista[idx] = { ...lista[idx], label: nome, dataInicio: ini, dataFim: fim, totalAvaliacoes: v.qtd, editadoEm: new Date().toISOString(), synced: false };
+        setPeriodosFechados(lista);
+        mostrarToast('✏️ Período atualizado.');
+    } else {
+        if (v.qtd === 0 && !confirm('Não há nenhuma avaliação neste intervalo. Deseja fechar o período mesmo assim?')) return;
+        if (!confirm(`Confirmar o fechamento de "${nome}"?\n\n${formatarDataBR(ini)} a ${formatarDataBR(fim)} — ${v.qtd} avaliação(ões).\n\nUm backup será baixado. Nenhuma avaliação é apagada.`)) return;
+        const dados = baseInspecoesLocal.filter(av => { const d = dataISO10(av); return d >= ini && d <= fim; });
+        baixarBackupPeriodo(nome, ini, fim, dados);
+        lista.push({ id: 'PER-' + Date.now(), label: nome, dataInicio: ini, dataFim: fim, fechadoEm: new Date().toISOString(), totalAvaliacoes: v.qtd, synced: false });
+        setPeriodosFechados(lista);
+        mostrarToast(`✅ Período "${nome}" fechado.`);
+    }
+    fecharModalPeriodo();
     preencherSeletorPeriodo();
     atualizarInfoPeriodoAtual();
     renderizarDashboard();
+    if (navigator.onLine && db) sincronizarComNuvem(true);
+}
+
+function removerPeriodo(id) {
+    const lista = getPeriodosFechados();
+    const p = lista.find(x => x.id === id);
+    if (!p) return;
+    if (!confirm(`Remover o fechamento "${p.label}" (${formatarDataBR(p.dataInicio)} a ${formatarDataBR(p.dataFim)})?\n\nNenhuma avaliação é apagada. Elas só deixam de formar um período fechado (ficam no período atual ou em "Todo o histórico").`)) return;
+    setPeriodosFechados(lista.filter(x => x.id !== id));
+    registrarExclusaoNuvem(COL_PERIODOS, id);
+    preencherSeletorPeriodo();
+    atualizarInfoPeriodoAtual();
+    renderizarDashboard();
+    mostrarToast('🗑️ Fechamento removido.');
+}
+
+// ----- Sincronização dos períodos com o Firebase -----
+async function pushPeriodosPendentes() {
+    const pendentes = getPeriodosFechados().filter(p => p.synced !== true);
+    if (pendentes.length === 0) return;
+    const enviados = {};
+    const batch = firestore.batch();
+    pendentes.forEach(p => {
+        const { synced, ...semFlag } = p;
+        enviados[p.id] = JSON.stringify(semFlag);
+        batch.set(firestore.collection(COL_PERIODOS).doc(p.id), limparUndefinedParaFirestore(semFlag), { merge: true });
+    });
+    await batch.commit();
+    // Só marca como sincronizado o que NÃO foi alterado enquanto o envio acontecia
+    setPeriodosFechados(getPeriodosFechados().map(p => {
+        if (!(p.id in enviados)) return p;
+        const { synced, ...semFlag } = p;
+        return JSON.stringify(semFlag) === enviados[p.id] ? { ...p, synced: true } : p;
+    }));
+}
+
+async function pullPeriodosDaNuvem() {
+    const snapshot = await firestore.collection(COL_PERIODOS).get();
+    if (snapshot.metadata && snapshot.metadata.fromCache) return; // resposta parcial/offline: não decide nada
+    const local = getPeriodosFechados();
+    if (snapshot.empty) {
+        // Nuvem vazia: nunca apaga o que existe aqui; apenas marca para reenviar
+        if (local.some(p => p.synced === true)) setPeriodosFechados(local.map(p => ({ ...p, synced: false })));
+        return;
+    }
+    const resultado = {};
+    snapshot.forEach(doc => {
+        if (idEmExclusaoPendente(COL_PERIODOS, doc.id)) return; // foi removido aqui e a nuvem ainda não processou
+        const d = { ...doc.data(), id: doc.id };
+        if (periodoValido(d)) resultado[d.id] = { ...d, synced: true };
+    });
+    // O que foi criado/editado neste aparelho e ainda não subiu tem prioridade
+    local.forEach(p => { if (p.synced !== true) resultado[p.id] = p; });
+    setPeriodosFechados(Object.values(resultado));
 }
 
 
@@ -2553,6 +2854,12 @@ function formatarTextoWhatsApp(av) {
 let t = `🌲 *QualidadeSP3 - Auditoria* 🌲\n👤 *Op:* ${av.nome}\n🚜 *Maq:* ${av.maquina}\n📅 *Data:* ${formatarDataBR(av.data)} | UP: ${av.up||'-'}\n📊 *Nota:* ${av.nota} (${av.statusNota})\n🔍 *Inspetor:* ${av.inspetor}\n\n⚠️ *Desvios:*\n`;
 
 let apontou = false;
+
+if(av.med1 || av.med2){ t+=`- Medição tora: ${[av.med1 ? av.med1+' (1ª)' : '', av.med2 ? av.med2+' (2ª)' : ''].filter(Boolean).join(' / ')} cm\n`; apontou=true;}
+
+if(av.aprov){ t+=`- Aproveitamento: ${av.aprov} cm\n`; apontou=true;}
+
+if(av.toco){ t+=`- Toco: ${av.toco} cm\n`; apontou=true;}
 
 if(av.casca === 'Sim'){ t+=`- Casca: Sim (${av.cascaQtd})\n`; apontou=true;}
 
@@ -2670,12 +2977,12 @@ a.download = `QualidadeSP3_Backup_${new Date().toISOString().split('T')[0]}.json
 
 
 
-function excluirInspecao(id) { if(confirm("Excluir auditoria definitivamente?")) db.transaction(["inspecoes"], "readwrite").objectStore("inspecoes").delete(id).onsuccess = () => { sincronizarEAtualizarDashboard(); if(navigator.onLine) firestore.collection(COL_INSPECOES).doc(id).delete().catch(err => console.warn('Não foi possível remover da nuvem (vai continuar tentando localmente):', err)); }; }
+function excluirInspecao(id) { if(confirm("Excluir auditoria definitivamente?")) db.transaction(["inspecoes"], "readwrite").objectStore("inspecoes").delete(id).onsuccess = () => { sincronizarEAtualizarDashboard(); registrarExclusaoNuvem(COL_INSPECOES, id); }; }
 
 
 function resetarDadosAplicativo() {
 
-if(prompt("Atenção! Isso apaga todo o histórico salvo no celular.\nDigite DELETAR para confirmar:") === "DELETAR") {
+if(prompt("Atenção! Isso apaga o histórico deste celular (o que já foi sincronizado volta a ser baixado da nuvem no próximo sync; fotos locais são perdidas).\nDigite DELETAR para confirmar:") === "DELETAR") {
 
 db.transaction(["inspecoes"], "readwrite").objectStore("inspecoes").clear().onsuccess = () => sincronizarEAtualizarDashboard();
 
@@ -2899,7 +3206,7 @@ localStorage.setItem('qp_operadores_v17', JSON.stringify(baseOperadoresLocal));
 
 renderizarTabelaOperadoresCRUD(); preencherFiltrosDashboard(); renderizarDashboard();
 
-if(navigator.onLine) firestore.collection(COL_OPERADORES).doc(String(id)).delete().catch(err => console.warn('Não foi possível remover da nuvem (vai continuar tentando localmente):', err));
+registrarExclusaoNuvem(COL_OPERADORES, String(id));
 
 }
 
@@ -2921,7 +3228,7 @@ renderizarTabelaMaquinasCRUD(); atualizarDropdownsDeMaquinas(); preencherFiltros
 
 }
 
-function deletarMaquinaCRUD(nome) { if(confirm('Excluir '+nome+'?')) { baseMaquinasLocal = baseMaquinasLocal.filter(m => m.nome !== nome); localStorage.setItem('qp_maquinas_v17', JSON.stringify(baseMaquinasLocal)); renderizarTabelaMaquinasCRUD(); atualizarDropdownsDeMaquinas(); preencherFiltrosDashboard(); if(navigator.onLine) firestore.collection(COL_MAQUINAS).doc(nome.replace(/\//g,'_')).delete().catch(err => console.warn('Não foi possível remover da nuvem:', err)); } }
+function deletarMaquinaCRUD(nome) { if(confirm('Excluir '+nome+'?')) { baseMaquinasLocal = baseMaquinasLocal.filter(m => m.nome !== nome); localStorage.setItem('qp_maquinas_v17', JSON.stringify(baseMaquinasLocal)); renderizarTabelaMaquinasCRUD(); atualizarDropdownsDeMaquinas(); preencherFiltrosDashboard(); registrarExclusaoNuvem(COL_MAQUINAS, nome.replace(/\//g,'_')); } }
 
 
 
@@ -2935,7 +3242,7 @@ if ('serviceWorker' in navigator) {
 
 window.addEventListener('load', () => {
 
-navigator.serviceWorker.register('./sw.js')
+navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
 
 .then(reg => console.log('Service Worker registado com sucesso!'))
 
@@ -2944,6 +3251,132 @@ navigator.serviceWorker.register('./sw.js')
 });
 
 }
+
+
+// ==========================================
+// ATUALIZAÇÃO DO APP (aviso de nova versão + botão)
+// ==========================================
+// Como funciona: o app compara o PRÓPRIO código (o que está rodando agora) com o index.html
+// publicado no servidor. Se forem diferentes, mostra a faixa "Nova versão disponível".
+// Não depende de número de versão: avisa mesmo que você esqueça de mudar o número.
+
+function hashTexto(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(16) + '-' + str.length;
+}
+
+function assinaturaDoDocumento(doc) {
+    // Usa só o maior script inline e o maior <style> (o código do app), para ignorar
+    // qualquer coisinha que o navegador/extensão possa injetar na página.
+    const maior = lista => Array.from(lista).map(n => n.textContent || '').sort((a, b) => b.length - a.length)[0] || '';
+    return hashTexto(maior(doc.querySelectorAll('script:not([src])'))) + '|' + hashTexto(maior(doc.querySelectorAll('style')));
+}
+
+const ASSINATURA_APP_RODANDO = assinaturaDoDocumento(document);
+let ultimaVerificacaoApp = null;
+let bannerDispensadoAte = 0;
+let verificandoApp = false;
+
+// Se a página foi aberta com o marcador de atualização (?_u=...), limpa o endereço
+if (location.search.indexOf('_u=') !== -1) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+
+function mostrarBannerAtualizacao(ignorarDispensa) {
+    if (!ignorarDispensa && Date.now() < bannerDispensadoAte) return;
+    const b = document.getElementById('update-banner');
+    if (b) b.classList.add('ativo');
+}
+function esconderBannerAtualizacao() { const b = document.getElementById('update-banner'); if (b) b.classList.remove('ativo'); }
+function dispensarBannerAtualizacao() { bannerDispensadoAte = Date.now() + 30 * 60 * 1000; esconderBannerAtualizacao(); }
+
+async function atualizarTextoVersaoApp() {
+    const v = document.getElementById('app-versao-txt');
+    if (v) {
+        let sufixo = '';
+        try {
+            if ('caches' in window) {
+                const meu = (await caches.keys()).filter(n => n.startsWith('qualidade-sp3-')).sort().pop();
+                if (meu) sufixo = ' (' + meu + ')';
+            }
+        } catch (e) {}
+        v.innerText = 'v' + APP_VERSAO + sufixo;
+    }
+    const u = document.getElementById('app-ultima-verificacao');
+    if (u) u.innerText = ultimaVerificacaoApp
+        ? 'Última verificação às ' + ultimaVerificacaoApp.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '.'
+        : 'Ainda não verificado nesta sessão.';
+}
+
+async function verificarAtualizacaoApp(manual = false) {
+    if (verificandoApp) return false;
+    if (!navigator.onLine) { if (manual) mostrarToast('📴 Sem internet para verificar a atualização.'); return false; }
+    verificandoApp = true;
+    const btn = document.getElementById('btn-verificar-update');
+    if (manual && btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
+    try {
+        // Também pede ao navegador para conferir se há um sw.js novo
+        if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) reg.update().catch(() => {}); }
+        const resp = await fetch('./index.html?_u=' + Date.now(), { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const texto = await resp.text();
+        if (texto.indexOf('APP_VERSAO') === -1) throw new Error('Resposta inesperada do servidor (rede com bloqueio?)');
+        const assinaturaServidor = assinaturaDoDocumento(new DOMParser().parseFromString(texto, 'text/html'));
+        ultimaVerificacaoApp = new Date();
+        atualizarTextoVersaoApp();
+        if (assinaturaServidor !== ASSINATURA_APP_RODANDO) {
+            mostrarBannerAtualizacao(manual);
+            if (manual) aplicarAtualizacaoApp();
+            return true;
+        }
+        esconderBannerAtualizacao();
+        if (manual) mostrarToast('✅ Você já está na versão mais recente (v' + APP_VERSAO + ').');
+        return false;
+    } catch (err) {
+        console.warn('Não foi possível verificar a atualização:', err);
+        if (manual) mostrarToast('❌ Não foi possível verificar agora. Tente de novo com sinal melhor.');
+        return false;
+    } finally {
+        verificandoApp = false;
+        if (manual && btn) { btn.disabled = false; btn.style.opacity = '1'; }
+    }
+}
+
+function formularioEmPreenchimento() {
+    const f = document.getElementById('form-cadastro');
+    return !!(f && f.style.display === 'block');
+}
+
+// Recarrega com um marcador único no endereço: garante a versão mais nova mesmo se houver cache no meio
+function recarregarSemCache() {
+    const url = new URL(location.href);
+    url.searchParams.set('_u', Date.now());
+    location.replace(url.toString());
+}
+
+function aplicarAtualizacaoApp() {
+    if (formularioEmPreenchimento() && !confirm('Há uma auditoria sendo preenchida que ainda NÃO foi gravada. Se atualizar agora, o que foi digitado será perdido.\n\nAtualizar mesmo assim?')) return;
+    mostrarToast('🔄 Atualizando o app...');
+    setTimeout(recarregarSemCache, 500);
+}
+
+async function forcarAtualizacaoCompleta() {
+    if (!navigator.onLine) { alert('Conecte-se à internet para forçar a atualização.'); return; }
+    if (!confirm('Isto limpa apenas os ARQUIVOS guardados do aplicativo (cache) e recarrega.\n\nSuas auditorias, operadores, máquinas e configurações NÃO são apagados.\n\nContinuar?')) return;
+    if (formularioEmPreenchimento() && !confirm('Há uma auditoria sendo preenchida que ainda NÃO foi gravada e será perdida. Continuar mesmo assim?')) return;
+    try {
+        if ('caches' in window) { const nomes = await caches.keys(); await Promise.all(nomes.filter(n => n.startsWith('qualidade-sp3-')).map(n => caches.delete(n))); }
+        if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+    } catch (e) { console.warn('Falha ao limpar o cache:', e); }
+    recarregarSemCache();
+}
+
+// Quando verificar sozinho: ao abrir, ao voltar para o app, quando a internet volta e a cada 30 min
+setTimeout(() => verificarAtualizacaoApp(false), 6000);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && (!ultimaVerificacaoApp || Date.now() - ultimaVerificacaoApp.getTime() > 5 * 60 * 1000)) verificarAtualizacaoApp(false);
+});
+window.addEventListener('online', () => { verificarAtualizacaoApp(false); });
+setInterval(() => { if (document.visibilityState === 'visible') verificarAtualizacaoApp(false); }, 30 * 60 * 1000);
 
 </script>
 
