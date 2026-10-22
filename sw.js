@@ -1,56 +1,89 @@
 // Service Worker do Qualidade SP3 Enterprise (FonTech)
-// IMPORTANTE: aumente o número da versão (v1.3 -> v1.4 -> v1.5...) toda vez que
-// publicar uma atualização do app no GitHub. Isso garante que o cache antigo
-// seja descartado e todo mundo (inclusive quem já tinha o app aberto) receba a versão nova.
-const CACHE_NAME = 'qualidade-sp3-v1.7';
+// IMPORTANTE: aumente o número da versão (v1.9 -> v2.0 -> v2.1...) toda vez que publicar
+// uma atualização do app no GitHub. Isso descarta o cache antigo e faz os aparelhos
+// receberem a versão nova (junto com o aviso "Nova versão disponível" dentro do app).
+const CACHE_NAME = 'qualidade-sp3-v1.9';
+const PREFIXO_CACHE = 'qualidade-sp3-';
 
-const urlsToCache = [
+// Arquivos do próprio app: precisam estar no cache para o app abrir sem internet
+const ARQUIVOS_DO_APP = [
     './',
     './index.html',
-    './manifest.json',
-    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
-    'https://cdn.jsdelivr.net/npm/chart.js'
+    './manifest.json'
 ];
 
+// Bibliotecas externas: guardadas "se der" (se uma falhar, a instalação NÃO é cancelada)
+const ARQUIVOS_EXTERNOS = [
+    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+    'https://cdn.jsdelivr.net/npm/chart.js',
+    'https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js',
+    'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js'
+];
+
+// Só estes endereços externos passam pelo cache. O resto (Firestore, login do Firebase etc.)
+// vai direto para a internet, como se o Service Worker nem existisse.
+const HOSTS_COM_CACHE = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'www.gstatic.com'];
+
 self.addEventListener('install', event => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-    );
+    event.waitUntil((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        // cache:'reload' = busca direto no servidor (ignora cópias antigas guardadas pelo navegador)
+        await cache.addAll(ARQUIVOS_DO_APP.map(url => new Request(url, { cache: 'reload' })));
+        await Promise.allSettled(ARQUIVOS_EXTERNOS.map(url => cache.add(url)));
+    })());
     self.skipWaiting();
 });
 
-// Limpa caches de versões antigas e assume controle imediato das abas já abertas.
-// Sem isso, quem já tinha o app instalado ficava preso na versão antiga até
-// desinstalar/limpar o cache manualmente — mesmo depois de você atualizar no GitHub.
+// Limpa só os caches ANTIGOS DESTE app (nunca mexe no cache de outros apps do mesmo endereço)
+// e assume o controle das abas já abertas.
 self.addEventListener('activate', event => {
     event.waitUntil(
-        caches.keys().then(nomes =>
-            Promise.all(nomes.filter(n => n !== CACHE_NAME).map(n => caches.delete(n)))
-        )
+        caches.keys()
+            .then(nomes => Promise.all(
+                nomes.filter(n => n.startsWith(PREFIXO_CACHE) && n !== CACHE_NAME).map(n => caches.delete(n))
+            ))
+            .then(() => self.clients.claim())
     );
-    self.clients.claim();
 });
 
 // Estratégia:
-// - Navegação (abrir/recarregar o app): tenta a REDE primeiro, pra sempre pegar
-//   a versão mais nova do index.html. Só usa o cache se estiver offline.
-// - Outros arquivos (fontes, bibliotecas): cache primeiro, já que raramente mudam.
+// - Abrir/recarregar o app (navegação): REDE primeiro e sempre conferindo com o servidor
+//   (cache:'no-cache'), para nunca mostrar uma versão velha por causa do cache do navegador.
+//   Só usa o cache guardado se estiver sem internet.
+// - Arquivos do app e bibliotecas (fontes, Chart.js, Firebase): cache primeiro.
+// - Consultas de verificação de versão (?_u=...) e tudo que não é nosso: direto na internet.
 self.addEventListener('fetch', event => {
-    const isNavegacao = event.request.mode === 'navigate';
+    const req = event.request;
+    if (req.method !== 'GET') return;
+    const url = new URL(req.url);
 
-    if (isNavegacao) {
-        event.respondWith(
-            fetch(event.request)
-                .then(resposta => {
+    if (req.mode === 'navigate') {
+        event.respondWith((async () => {
+            try {
+                const resposta = await fetch(req, { cache: 'no-cache' });
+                if (resposta && resposta.ok) {
                     const copia = resposta.clone();
-                    caches.open(CACHE_NAME).then(cache => cache.put(event.request, copia));
-                    return resposta;
-                })
-                .catch(() => caches.match('./index.html'))
-        );
-    } else {
-        event.respondWith(
-            caches.match(event.request).then(resposta => resposta || fetch(event.request))
-        );
+                    event.waitUntil(caches.open(CACHE_NAME).then(c => c.put('./index.html', copia)));
+                }
+                return resposta;
+            } catch (erro) {
+                const cache = await caches.open(CACHE_NAME);
+                return (await cache.match('./index.html')) || (await cache.match('./')) || Response.error();
+            }
+        })());
+        return;
     }
+
+    if (req.cache === 'no-store' || req.cache === 'reload' || url.searchParams.has('_u')) return;
+    if (url.origin !== self.location.origin && !HOSTS_COM_CACHE.includes(url.hostname)) return;
+
+    event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const guardado = await cache.match(req);
+        if (guardado) return guardado;
+        const resposta = await fetch(req);
+        if (resposta && resposta.ok && resposta.type !== 'opaque') event.waitUntil(cache.put(req, resposta.clone()));
+        return resposta;
+    })());
 });
