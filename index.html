@@ -13,7 +13,7 @@
 
 <link rel="manifest" href="manifest.json">
 
-<meta name="theme-color" content="#0F4C81">
+<meta name="theme-color" content="#14181C">
 
 <link rel="apple-touch-icon" href="icon-192.png">
 
@@ -30,23 +30,27 @@
 
 :root {
 
---primary: #0F4C81; /* Azul Corporativo */
+--primary: #1B5FA8; /* Azul da previa aprovada */
 
---forest: #004B36; /* Verde Floresta Eucalipto */
+--forest: #177245; /* Verde da previa aprovada */
 
---success: #10B981;
+--success: #177245;
 
---danger: #EF4444;
+--danger: #B3261E;
 
---background: #F4F6F8; /* Branco Metálico/Gelo */
+--grafite: #14181C;
 
---surface: #FFFFFF;
+--grafite-2: #232A32;
 
---text-main: #0F172A;
+--background: #E8EBEE; /* Aco/prata metalico */
 
---text-muted: #64748B;
+--surface: #F4F6F8; /* Cartao prata */
 
---border: #CBD5E1;
+--text-main: #171C21;
+
+--text-muted: #5B6672;
+
+--border: #D3D9DF;
 
 --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
 
@@ -68,9 +72,13 @@ body.dark-mode {
 
 --text-main: #F8FAFC;
 
---text-muted: #94A3B8;
+--text-muted: #A7B3C0;
 
 --border: #334155;
+
+--forest: #4CC38A;
+
+--primary: #6CB2E8;
 
 }
 
@@ -84,15 +92,15 @@ body { background-color: var(--background); color: var(--text-main); -webkit-fon
 
 .menu-icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-right: 12px; flex-shrink: 0; }
 
-.sidebar-menu-item.active .menu-icon, .sidebar-menu-item:hover .menu-icon { stroke: var(--forest); }
+.sidebar-menu-item.active .menu-icon, .sidebar-menu-item:hover .menu-icon { stroke: #7FC79B; }
 
 
 
-header { background: linear-gradient(135deg, var(--forest) 0%, var(--primary) 100%); color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-md); }
+header { background: linear-gradient(180deg, var(--grafite-2) 0%, var(--grafite) 100%); color: white; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow-md); border-bottom: 3px solid #177245; }
 
 .header-left { display: flex; align-items: center; gap: 15px; }
 
-.menu-btn { font-size: 24px; cursor: pointer; background: none; border: none; color: white; }
+.menu-btn { cursor: pointer; background: none; border: none; color: white; display: flex; align-items: center; padding: 6px; min-width: 44px; min-height: 44px; justify-content: center; }
 
 .logo-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; letter-spacing: -0.5px; }
 
@@ -100,19 +108,19 @@ header { background: linear-gradient(135deg, var(--forest) 0%, var(--primary) 10
 
 
 
-.sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: var(--surface); z-index: 200; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: var(--shadow-md); }
+.sidebar { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: var(--grafite); color: #E6EDF3; z-index: 200; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: var(--shadow-md); }
 
 .sidebar.active { left: 0; }
 
-.sidebar-header { padding: 25px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.sidebar-header { padding: 25px 20px; border-bottom: 1px solid #2C353F; display: flex; justify-content: space-between; align-items: center; }
 
-.sidebar-brand-box { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: var(--forest); letter-spacing: -0.5px; }
+.sidebar-brand-box { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: #FFFFFF; letter-spacing: -0.5px; }
 
 
 
-.sidebar-menu-item { padding: 16px 20px; cursor: pointer; display: flex; align-items: center; font-weight: 500; color: var(--text-muted); transition: 0.2s; border-left: 3px solid transparent; font-size: 14px; }
+.sidebar-menu-item { padding: 16px 20px; cursor: pointer; display: flex; align-items: center; font-weight: 600; color: #C7D2DC; transition: 0.2s; border-left: 3px solid transparent; font-size: 14px; min-height: 52px; }
 
-.sidebar-menu-item:hover, .sidebar-menu-item.active { background: rgba(16, 185, 129, 0.1); color: var(--forest); border-left: 3px solid var(--forest); }
+.sidebar-menu-item:hover, .sidebar-menu-item.active { background: #22303D; color: #FFFFFF; border-left: 3px solid #2E9E63; }
 
 .sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(2px); z-index: 150; display: none; }
 
@@ -130,9 +138,11 @@ header { background: linear-gradient(135deg, var(--forest) 0%, var(--primary) 10
 
 .card { background: var(--surface); padding: 22px; border-radius: var(--radius-lg); margin-bottom: 20px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
 
+body:not(.dark-mode) .card { background: linear-gradient(180deg, #FFFFFF 0%, #F4F6F8 100%); }
+
 .card-title { font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--text-main); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
-.section-title { font-size: 12px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; border-bottom: 2px solid rgba(0,75,54,0.1); padding-bottom: 6px; }
+.section-title { font-size: 12px; font-weight: 700; color: var(--forest); text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 
 
 
@@ -143,24 +153,30 @@ header { background: linear-gradient(135deg, var(--forest) 0%, var(--primary) 10
 .form-group label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
 
 
-input, select, textarea { width: 100%; padding: 13px; border-radius: var(--radius-md); border: 1.5px solid var(--border); background: var(--background); color: var(--text-main); font-size: 14px; font-weight: 600; }
+input, select, textarea { width: 100%; padding: 13px; min-height: 50px; border-radius: 12px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text-main); font-size: 15px; font-weight: 600; }
 
-input:focus, select:focus, textarea:focus { border-color: var(--forest); background: var(--surface); outline: none; box-shadow: 0 0 0 3px rgba(0, 75, 54, 0.15); }
+body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background: #141B26; }
 
-input[readonly] { background: var(--border); color: var(--text-muted); border-style: dashed; }
+input:focus, select:focus, textarea:focus { border-color: var(--forest); outline: none; box-shadow: 0 0 0 3px rgba(23, 114, 69, 0.18); }
+
+input[readonly] { background: var(--background); color: var(--text-muted); border-style: dashed; }
 
 
 .pill-group { display: flex; gap: 8px; margin-bottom: 15px; }
 
 .pill-group input[type="radio"] { display: none; }
 
-.pill-group label { flex: 1; text-align: center; padding: 12px; border-radius: 10px; border: 2px solid var(--border); background: var(--background); font-weight: 600; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+.pill-group label { flex: 1; text-align: center; padding: 14px 12px; min-height: 56px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid var(--border); background: #FFFFFF; font-weight: 700; font-size: 14px; color: var(--text-main); cursor: pointer; }
 
-.pill-group input[type="radio"]:checked + label { border-color: var(--forest); background: rgba(0,75,54,0.08); color: var(--forest); }
+body.dark-mode .pill-group label { background: #141B26; }
 
-.pill-group input[value="Não"]:checked + label.bom, .pill-group input[value="No Padrão"]:checked + label, .pill-group input[value="Feita"]:checked + label { border-color: #10B981; background: #ECFDF5; color: #047857; }
+.pill-group input[type="radio"]:checked + label { border-color: var(--grafite); background: var(--grafite); color: #FFFFFF; }
 
-.pill-group input[value="Sim"]:checked + label.ruim, .pill-group input[value="Fora do Padrão"]:checked + label, .pill-group input[value="Não Feita"]:checked + label { border-color: #EF4444; background: #FEF2F2; color: #B91C1C; }
+.pill-group input[value="Não"]:checked + label.bom, .pill-group input[value="No Padrão"]:checked + label, .pill-group input[value="Feita"]:checked + label { border-color: #177245; background: #177245; color: #FFFFFF; }
+
+.pill-group input[value="Sim"]:checked + label.ruim, .pill-group input[value="Fora do Padrão"]:checked + label, .pill-group input[value="Não Feita"]:checked + label { border-color: var(--grafite); background: var(--grafite); color: #FFFFFF; box-shadow: inset 0 -3px 0 #B3261E; }
+
+body.dark-mode .pill-group input[value="Sim"]:checked + label.ruim, body.dark-mode .pill-group input[value="Fora do Padrão"]:checked + label, body.dark-mode .pill-group input[value="Não Feita"]:checked + label { border-color: #E8EBEE; background: #E8EBEE; color: #14181C; }
 
 
 
@@ -172,29 +188,31 @@ input[readonly] { background: var(--border); color: var(--text-muted); border-st
 
 
 
-.status-badge { text-align: center; padding: 15px; border-radius: var(--radius-md); font-size: 16px; font-weight: 700; border: 2px dashed var(--border); color: var(--text-muted); background: var(--background); margin-top: 5px; }
+.status-badge { text-align: center; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 800; border: 1.5px dashed var(--border); color: var(--text-muted); background: #FFFFFF; margin-top: 5px; }
 
-.status-ruim { background: #FEF2F2; border-color: #FECACA; color: #DC2626; }
+body.dark-mode .status-badge { background: #141B26; }
 
-.status-medio { background: #FFFBEB; border-color: #FDE68A; color: #D97706; }
+.status-ruim { background: #FBE7E5; border-color: #E5B4B0; color: #B3261E; border-style: solid; }
 
-.status-bom { background: #F0FDF4; border-color: #BBF7D0; color: #16A34A; }
+.status-medio { background: #FDF0D2; border-color: #E3C878; color: #9A6A00; border-style: solid; }
 
-.status-excelente { background: #ECFDF5; border-color: #A7F3D0; color: #047857; }
+.status-bom { background: #E2F2E8; border-color: #A9D8BC; color: #177245; border-style: solid; }
+
+.status-excelente { background: #D3EFDF; border-color: #7FC79B; color: #0D5C34; border-style: solid; }
 
 
 
-button.btn { width: 100%; padding: 15px; border: none; border-radius: var(--radius-md); font-size: 13px; font-weight: 700; cursor: pointer; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+button.btn { width: 100%; padding: 15px; min-height: 56px; border: none; border-radius: 12px; font-size: 14px; font-weight: 800; letter-spacing: 0.4px; cursor: pointer; text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; }
 
-.btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 6px rgba(15, 76, 129, 0.25); }
+.btn-primary { background: #1B5FA8; color: white; box-shadow: 0 4px 6px rgba(27, 95, 168, 0.25); }
 
-.btn-success { background: var(--forest); color: white; box-shadow: 0 4px 6px rgba(0, 75, 54, 0.25); }
+.btn-success { background: #177245; color: white; box-shadow: 0 4px 6px rgba(23, 114, 69, 0.25); min-height: 64px; font-size: 15px; }
 
-.btn-danger { background: #FEF2F2; color: var(--danger); border: 1px solid #FECACA; }
+.btn-danger { background: #FBE7E5; color: var(--danger); border: 1px solid #E5B4B0; }
 
 .btn-whatsapp { background: #25D366; color: white; box-shadow: 0 4px 6px rgba(37, 211, 102, 0.25); }
 
-.btn-ia { background: linear-gradient(135deg, #673AB7 0%, #512DA8 100%); color: white; box-shadow: 0 4px 6px rgba(103, 58, 183, 0.25); margin-bottom: 15px; }
+.btn-ia { background: linear-gradient(180deg, #2A3440 0%, #14181C 100%); color: white; border: 1.5px solid #35506E; box-shadow: 0 4px 6px rgba(20, 24, 28, 0.3); margin-bottom: 15px; }
 
 .btn:active { transform: scale(0.98); }
 
@@ -204,7 +222,7 @@ button.btn { width: 100%; padding: 15px; border: none; border-radius: var(--radi
 
 .search-item { padding: 10px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; border-bottom: 1px solid var(--background); }
 
-.search-item:hover { background: rgba(0,75,54,0.08); }
+.search-item:hover { background: rgba(23,114,69,0.08); }
 
 
 .data-table-container { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
@@ -216,7 +234,9 @@ th { background: var(--background); color: var(--text-muted); font-weight: 600; 
 td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text-main); }
 
 
-.photo-upload-zone { border: 2px dashed var(--border); padding: 22px; text-align: center; border-radius: 10px; background: var(--background); cursor: pointer; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; font-size: 13px; }
+.photo-upload-zone { border: 2px dashed var(--border); padding: 22px; text-align: center; border-radius: 12px; background: #FFFFFF; cursor: pointer; font-weight: 700; color: var(--text-muted); margin-bottom: 12px; font-size: 13px; }
+
+body.dark-mode .photo-upload-zone { background: #141B26; }
 
 .galeria-fotos { display: flex; gap: 10px; overflow-x: auto; margin-top: 5px; padding-bottom: 5px; }
 
@@ -230,11 +250,11 @@ td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: midd
 
 .kpi-container { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
 
-.kpi-box { flex: 1; min-width: 110px; padding: 14px; border-radius: 14px; text-align: left; color: white; box-shadow: var(--shadow-sm); }
+.kpi-box { flex: 1; min-width: 110px; padding: 16px; border-radius: 16px; text-align: left; color: white; box-shadow: var(--shadow-sm); border: 1px solid rgba(255,255,255,0.14); }
 
 .kpi-title { font-size: 10px; text-transform: uppercase; opacity: 0.9; margin-bottom: 4px; }
 
-.kpi-value { font-size: 22px; font-weight: 700; }
+.kpi-value { font-size: 30px; font-weight: 800; line-height: 1.1; }
 
 
 
@@ -251,7 +271,7 @@ td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: midd
 .chart-container { position: relative; height: 220px; width: 100%; margin-bottom: 12px; background: var(--surface); padding: 8px; border-radius: 10px; }
 .chart-empty-msg { display: flex; align-items: center; justify-content: center; height: 100%; text-align: center; color: var(--text-muted); font-size: 12px; padding: 0 20px; }
 
-.chk-export-item { transform: scale(1.3); cursor: pointer; margin-right: 12px; accent-color: var(--forest); }
+.chk-export-item { transform: scale(1.3); cursor: pointer; margin-right: 12px; accent-color: #177245; }
 
 
 
@@ -261,7 +281,7 @@ td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: midd
 
 
 
-#toast { visibility: hidden; min-width: 250px; background-color: #333; color: #fff; text-align: center; border-radius: 8px; padding: 12px 16px; position: fixed; z-index: 1000; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 13px; font-weight: 600; box-shadow: var(--shadow-md); opacity: 0; transition: opacity 0.3s, visibility 0.3s; }
+#toast { visibility: hidden; min-width: 250px; background-color: #14181C; border-bottom: 3px solid #177245; color: #fff; text-align: center; border-radius: 8px; padding: 12px 16px; position: fixed; z-index: 1000; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 13px; font-weight: 600; box-shadow: var(--shadow-md); opacity: 0; transition: opacity 0.3s, visibility 0.3s; }
 
 #toast.show { visibility: visible; opacity: 1; }
 
@@ -278,12 +298,24 @@ td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: midd
 .periodo-linha .info strong { color: var(--text-main); font-size: 12px; }
 
 /* ---- Aviso de nova versão do app ---- */
-#update-banner { display: none; position: fixed; left: 0; right: 0; margin: 0 auto; width: calc(100% - 24px); max-width: 576px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 400; background: var(--forest); color: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+#update-banner { display: none; position: fixed; left: 0; right: 0; margin: 0 auto; width: calc(100% - 24px); max-width: 576px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 400; background: #177245; color: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3); align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
 #update-banner.ativo { display: flex; }
 #update-banner .upd-texto { flex: 1; line-height: 1.3; }
 #update-banner button { border: none; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 12px; }
-#update-banner .upd-ok { background: #fff; color: var(--forest); padding: 9px 14px; }
+#update-banner .upd-ok { background: #fff; color: #177245; padding: 9px 14px; }
 #update-banner .upd-x { background: transparent; color: #fff; padding: 6px 8px; font-size: 16px; opacity: 0.85; }
+
+/* ---- Criterios novos: Altura de Toco e Casca Solta (v2.0) ---- */
+.criterio-novo { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--border); }
+.criterio-rotulo { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; display: block; }
+.selo-novo { background: #1B5FA8; color: #FFFFFF; font-size: 10px; font-weight: 800; letter-spacing: 1px; border-radius: 999px; padding: 2px 9px; vertical-align: 1px; text-transform: uppercase; margin-left: 6px; }
+.ajuda-criterio { color: var(--text-muted); font-size: 12px; line-height: 1.5; margin: -6px 0 15px; }
+.altura-toco-campo-grupo { margin-bottom: 10px; }
+.altura-toco-campo-grupo label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; display: block; }
+.btn-adicionar-toco { width: 100%; min-height: 52px; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border); background: #FFFFFF; color: var(--text-main); font-size: 14px; font-weight: 800; cursor: pointer; margin-bottom: 15px; }
+body.dark-mode .btn-adicionar-toco { background: #141B26; }
+@media (max-width: 430px) { header { padding: 12px 14px; } .app-main-title { font-size: 15px; } .header-left { gap: 8px; } }
+.icone-fino { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; margin-right: 4px; }
 
 </style>
 
@@ -297,13 +329,13 @@ td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: midd
 
 <div class="header-left">
 
-<button class="menu-btn" onclick="toggleSidebar()">☰</button>
+<button class="menu-btn" onclick="toggleSidebar()" aria-label="Abrir menu"><svg viewBox="0 0 24 24" style="width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
 <div class="logo-brand">
 
 <span id="view-title" class="app-main-title">
 
-<svg viewBox="0 0 100 100" style="width:26px; height:26px; fill:#fff; margin-right: 8px;">
+<svg viewBox="0 0 100 100" style="width:26px; height:26px; fill:none; stroke:#fff; stroke-width:4.5; stroke-linejoin:round; margin-right: 8px;">
 
 <path d="M50 10 L30 45 H40 L25 80 H45 V95 H55 V80 H75 L60 45 H70 Z" />
 
@@ -349,7 +381,7 @@ Qualidade SP3 Enterprise
 
 <div class="sidebar-brand-box">
 
-<svg viewBox="0 0 100 100" style="width:24px; height:24px; fill:var(--forest);">
+<svg viewBox="0 0 100 100" style="width:24px; height:24px; fill:none; stroke:#7FC79B; stroke-width:4.5; stroke-linejoin:round;">
 
 <path d="M50 10 L30 45 H40 L25 80 H45 V95 H55 V80 H75 L60 45 H70 Z" />
 
@@ -429,7 +461,7 @@ Configurações
 
 <div id="view-inspecao" class="view-section active">
 
-<div class="card" style="background: rgba(15,76,129,0.05); border-color: rgba(15,76,129,0.2);">
+<div class="card" style="background: rgba(27,95,168,0.06); border-color: rgba(27,95,168,0.25);">
 
 <div class="form-group" style="margin-bottom: 0;">
 
@@ -587,6 +619,54 @@ Critérios de Qualidade
 
 <div class="form-group condicional" id="div-qtd-ponteira"><input type="number" id="inp-qtd-ponteira" placeholder="Quantas ponteiras?"></div>
 
+
+
+<div class="criterio-novo">
+
+<label class="criterio-rotulo"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M12 22V9M12 9L7 14M12 9l5 5M5 22h14"/></svg>Altura de Toco?<span class="selo-novo">novo</span></label>
+
+<div class="pill-group">
+
+<input type="radio" name="alturaToco" id="altura-toco-nao" value="Não" onchange="verificarPills()"><label for="altura-toco-nao" class="bom">Não</label>
+
+<input type="radio" name="alturaToco" id="altura-toco-sim" value="Sim" onchange="verificarPills()"><label for="altura-toco-sim" class="ruim">Sim</label>
+
+</div>
+
+<div class="condicional" id="div-qtd-alturaToco">
+
+<div class="form-group"><label>Quantos tocos?</label><input type="number" id="inp-qtd-alturaToco" min="1" max="50" inputmode="numeric" placeholder="Ex: 3" oninput="desenharAlturasToco()"></div>
+
+<div id="alturas-toco"></div>
+
+<button type="button" class="btn-adicionar-toco" onclick="adicionarToco()">+ Adicionar toco</button>
+
+</div>
+
+<p class="ajuda-criterio">Sim = toco alto encontrado. Conte quantos tocos e a altura de cada um. O campo “Toco (cm)” das Medições Principais continua como já é: lá é o apontamento da medição; aqui é a contagem dos tocos altos.</p>
+
+</div>
+
+
+
+<div class="criterio-novo">
+
+<label class="criterio-rotulo"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M4 18c4-1 12-1 16 0M6 18v-4h12v4M9 14V9h6v5"/></svg>Casca Solta?<span class="selo-novo">novo</span></label>
+
+<div class="pill-group">
+
+<input type="radio" name="cascaSolta" id="casca-solta-nao" value="Não" onchange="verificarPills()"><label for="casca-solta-nao" class="bom">Não</label>
+
+<input type="radio" name="cascaSolta" id="casca-solta-sim" value="Sim" onchange="verificarPills()"><label for="casca-solta-sim" class="ruim">Sim</label>
+
+</div>
+
+<div class="form-group condicional" id="div-qtd-cascaSolta"><input type="number" id="inp-qtd-cascaSolta" min="1" inputmode="numeric" placeholder="Quantas pilhas?"></div>
+
+<p class="ajuda-criterio">Casca solta deixada nas pilhas. É diferente da casca agregada, que é a casca que ficou na tora.</p>
+
+</div>
+
 </div>
 
 
@@ -609,7 +689,7 @@ Gerar Análise de Qualidade
 
 </button>
 
-<div id="iaBox" style="display: none; background: rgba(103, 58, 183, 0.08); border-left: 4px solid #673AB7; padding: 15px; border-radius: 4px; font-style: italic; font-size: 13px; color: var(--text-main);">
+<div id="iaBox" style="display: none; background: rgba(27, 95, 168, 0.08); border: 1px solid rgba(27, 95, 168, 0.3); border-left: 4px solid #1B5FA8; padding: 15px; border-radius: 12px; font-size: 13px; line-height: 1.55; color: var(--text-main); white-space: pre-wrap;">
 
 <strong>Análise da Nuvem:</strong> <span id="iaTexto"></span>
 
@@ -703,13 +783,13 @@ Evidências Fotográficas
 
 <div class="kpi-container">
 
-<div class="kpi-box" style="background: linear-gradient(135deg, var(--primary) 0%, #082F52 100%);"><div class="kpi-title">Média Geral</div><div class="kpi-value" id="kpi-media">0.0</div></div>
+<div class="kpi-box" style="background: linear-gradient(160deg, #1B5FA8 0%, #123C66 100%);"><div class="kpi-title">Média Geral</div><div class="kpi-value" id="kpi-media">0.0</div></div>
 
-<div class="kpi-box" style="background: linear-gradient(135deg, var(--forest) 0%, #003322 100%);"><div class="kpi-title">Auditorias</div><div class="kpi-value" id="kpi-avaliacoes">0</div></div>
+<div class="kpi-box" style="background: linear-gradient(160deg, #177245 0%, #0D4D2C 100%);"><div class="kpi-title">Auditorias</div><div class="kpi-value" id="kpi-avaliacoes">0</div></div>
 
-<div class="kpi-box" style="background: linear-gradient(135deg, #D97706 100%, #B45309 0%);"><div class="kpi-title">Op. Avaliados</div><div class="kpi-value" id="kpi-op-feitos">0</div></div>
+<div class="kpi-box" style="background: linear-gradient(160deg, #2A3440 0%, #14181C 100%);"><div class="kpi-title">Op. Avaliados</div><div class="kpi-value" id="kpi-op-feitos">0</div></div>
 
-<div class="kpi-box" style="background: linear-gradient(135deg, #EF4444 0%, #B91C1C 100%); cursor:pointer;" onclick="abrirListaPendentes()" title="Toque para ver quem falta avaliar"><div class="kpi-title">Pendentes</div><div class="kpi-value" id="kpi-op-falta">0</div></div>
+<div class="kpi-box" style="background: linear-gradient(160deg, #B3261E 0%, #7A1712 100%); cursor:pointer;" onclick="abrirListaPendentes()" title="Toque para ver quem falta avaliar"><div class="kpi-title">Pendentes</div><div class="kpi-value" id="kpi-op-falta">0</div></div>
 
 </div>
 
@@ -778,7 +858,7 @@ Marcar Tudo
 
 <div id="view-pendentes" class="view-section">
 
-<button class="btn" style="background:var(--text-muted); color:white; width:auto; padding:8px 15px; margin-bottom:12px;" onclick="retornarParaBase('dashboard')">⬅ Voltar</button>
+<button class="btn" style="background:var(--text-muted); color:white; width:auto; padding:8px 15px; margin-bottom:12px;" onclick="retornarParaBase('dashboard')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar</button>
 
 <div class="card">
 
@@ -828,7 +908,7 @@ Marcar Tudo
 
 <div id="view-historico-operador" class="view-section">
 
-<button class="btn" style="background:var(--text-muted); color:white; width:auto; padding:8px 15px; margin-bottom:12px;" onclick="retornarParaBase('operadores')">⬅ Voltar</button>
+<button class="btn" style="background:var(--text-muted); color:white; width:auto; padding:8px 15px; margin-bottom:12px;" onclick="retornarParaBase('operadores')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar</button>
 
 <div class="card" style="background: linear-gradient(to bottom, rgba(15,76,129,0.05), var(--surface));">
 
@@ -892,7 +972,7 @@ Enviar Marcados
 
 <div id="view-historico-maquina" class="view-section">
 
-<button class="btn" style="background:var(--text-muted); color:white; width:auto; padding:8px 15px; margin-bottom:12px;" onclick="retornarParaBase('maquinas')">⬅ Voltar</button>
+<button class="btn" style="background:var(--text-muted); color:white; width:auto; padding:8px 15px; margin-bottom:12px;" onclick="retornarParaBase('maquinas')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar</button>
 
 <div class="card" style="background: linear-gradient(to bottom, rgba(0,75,54,0.05), var(--surface));">
 
@@ -960,7 +1040,7 @@ Enviar Marcados
 
 <div id="view-detalhe-up" class="view-section">
 
-<button class="btn" style="background:var(--text-muted); color:white; width:auto; padding:8px 15px; margin-bottom:12px;" onclick="retornarParaBase('por-up')">⬅ Voltar</button>
+<button class="btn" style="background:var(--text-muted); color:white; width:auto; padding:8px 15px; margin-bottom:12px;" onclick="retornarParaBase('por-up')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Voltar</button>
 
 <div class="card" style="background: linear-gradient(to bottom, rgba(15,76,129,0.05), var(--surface));">
 
@@ -1038,7 +1118,7 @@ Atualização do App
 
 <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">O app avisa sozinho quando há versão nova (aparece uma faixa verde na tela). Se a faixa não aparecer, toque no botão abaixo — ele confere e atualiza na hora.</p>
 
-<button class="btn btn-primary" id="btn-verificar-update" onclick="verificarAtualizacaoApp(true)">🔄 Verificar atualização agora</button>
+<button class="btn btn-primary" id="btn-verificar-update" onclick="verificarAtualizacaoApp(true)">Verificar atualização agora</button>
 
 <button class="btn" style="background: var(--text-muted); color: white; margin-bottom: 0; font-size: 11px;" onclick="forcarAtualizacaoCompleta()">Forçar atualização completa (limpa o cache do app)</button>
 
@@ -1201,7 +1281,7 @@ Qualidade SP3 Enterprise, desenvolvido por <strong>FonTech Soluções Florestais
 
 
 <div id="update-banner" role="status">
-<span class="upd-texto">🔄 <strong>Nova versão disponível!</strong><br><span style="font-weight:500; opacity:0.9;">Atualize para ter as últimas correções.</span></span>
+<span class="upd-texto"><strong>Nova versão disponível!</strong><br><span style="font-weight:500; opacity:0.9;">Atualize para ter as últimas correções.</span></span>
 <button class="upd-ok" onclick="aplicarAtualizacaoApp()">Atualizar</button>
 <button class="upd-x" onclick="dispensarBannerAtualizacao()" aria-label="Depois">✕</button>
 </div>
@@ -1249,7 +1329,7 @@ const COL_MAQUINAS = 'qualidade_maquinas';
 const COL_PERIODOS = 'qualidade_periodos';
 // Versão só informativa (aparece em Configurações > Atualização do App). A detecção de versão nova
 // NÃO depende dela: o app compara o próprio código com o publicado no servidor.
-const APP_VERSAO = '1.9';
+const APP_VERSAO = '2.0';
 
 
 
@@ -1444,13 +1524,13 @@ if(navigator.onLine) {
 
 el.innerHTML = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px;margin-right:2px;"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg> Online`;
 
-el.style.background = "rgba(16, 185, 129, 0.15)";
+el.style.background = "rgba(46, 158, 99, 0.25)";
 
 } else {
 
-el.innerHTML = `🔴 Offline`;
+el.innerHTML = `<svg viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;vertical-align:-2px;margin-right:2px;"><path d="M2 2l20 20M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/></svg> Offline`;
 
-el.style.background = "rgba(239, 68, 68, 0.15)";
+el.style.background = "rgba(179, 38, 30, 0.35)";
 
 }
 
@@ -1462,7 +1542,7 @@ window.addEventListener('online', () => {
 
 atualizarStatusInternet();
 
-mostrarToast("🌐 Internet voltou! A sincronizar dados...");
+mostrarToast("Internet voltou! A sincronizar dados...");
 
 sincronizarComNuvem(true);
 
@@ -1474,7 +1554,7 @@ window.addEventListener('offline', () => {
 
 atualizarStatusInternet();
 
-mostrarToast("📴 Sem ligação. Modo Offline ativado.");
+mostrarToast("Sem ligação. Modo Offline ativado.");
 
 });
 
@@ -1512,10 +1592,22 @@ const ponteira = document.querySelector('input[name="ponteira"]:checked')?.value
 const ponteiraQtd = document.getElementById("inp-qtd-ponteira").value.trim();
 
 
+const alturaToco = document.querySelector('input[name="alturaToco"]:checked')?.value;
+
+const alturaTocoQtd = document.getElementById("inp-qtd-alturaToco").value.trim();
+
+const alturaTocoAlturas = lerAlturasTocoDoFormulario();
+
+
+const cascaSolta = document.querySelector('input[name="cascaSolta"]:checked')?.value;
+
+const cascaSoltaQtd = document.getElementById("inp-qtd-cascaSolta").value.trim();
+
+
 
 if (isNaN(nota)) {
 
-mostrarToast("⚠️ Preencha a nota primeiro para a Luna analisar!");
+mostrarToast("Preencha a nota primeiro para a Luna analisar!");
 
 return;
 
@@ -1558,9 +1650,29 @@ apontamentos.push(`- Toco: Altura de toco apontada em ${toco}cm. Acima do permit
 
 
 
+const resumoTocos = resumoAlturaToco({ alturaToco, alturaTocoQtd, alturaTocoAlturas });
+
+if (resumoTocos) {
+
+apontamentos.push(`- Altura de Toco: Tocos altos encontrados (${resumoTocos}). Toco alto gera perda direta de volume; baixar mais o cabeçote no corte.`);
+
+}
+
+
+
 if (casca === "Sim") {
 
 apontamentos.push(`- Descascamento: Identificadas toras com casca (${cascaQtd || 'quantidade não informada'}). Acione o mecânico para realizar ajustes. Se for característica da madeira, comunique a supervisão para não ser penalizado como desvio operacional.`);
+
+}
+
+
+
+const resumoPilhas = resumoCascaSolta({ cascaSolta, cascaSoltaQtd });
+
+if (resumoPilhas) {
+
+apontamentos.push(`- Casca Solta: Pilhas com casca solta deixada na área (${resumoPilhas}). Recolher a casca das pilhas e conferir o descascamento do cabeçote.`);
 
 }
 
@@ -1612,7 +1724,7 @@ let obsAtual = document.getElementById("inp-obs").value;
 document.getElementById("inp-obs").value = obsAtual ? obsAtual + "\n\n[Luna IA]: " + feedback : "[Luna IA]: " + feedback;
 
 
-mostrarToast("✨ Análise da Luna gerada e adicionada às observações!");
+mostrarToast("Análise da Luna gerada e adicionada às observações!");
 
 }
 
@@ -1680,11 +1792,11 @@ renderizarTabelaOperadoresCRUD();
 
 renderizarTabelaMaquinasCRUD();
 
-alert("✅ Base importada com sucesso!");
+alert("Base importada com sucesso!");
 
 } catch(err) {
 
-alert("❌ Arquivo inválido! Verifique se é um arquivo JSON de backup válido.");
+alert("Arquivo inválido! Verifique se é um arquivo JSON de backup válido.");
 
 }
 
@@ -1791,9 +1903,9 @@ const pendentes = [...calcularOperadoresPendentes()].sort((a,b) => a.nome.locale
 
 const box = document.getElementById('lista-pendentes');
 
-if(pendentes.length === 0) { box.innerHTML = "<p style='color:var(--text-muted);'>Nenhum operador pendente. Todos já foram avaliados! ✅</p>"; return; }
+if(pendentes.length === 0) { box.innerHTML = "<p style='color:var(--text-muted);'>Nenhum operador pendente. Todos já foram avaliados!</p>"; return; }
 
-box.innerHTML = pendentes.map(op => `<div class="search-item" style="margin-bottom:8px; border:1px solid var(--border);" onclick="lancarInspecaoParaPendente(${op.id}, '${op.nome}', '${op.maquina||''}', '${op.np||''}')"><div style="font-weight:600;">${op.nome}</div><div style="color:var(--text-muted); font-size:11px;">NP: ${op.np||'S/N'} | 🚜 ${op.maquina||'PENDENTE'}</div></div>`).join('');
+box.innerHTML = pendentes.map(op => `<div class="search-item" style="margin-bottom:8px; border:1px solid var(--border);" onclick="lancarInspecaoParaPendente(${op.id}, '${op.nome}', '${op.maquina||''}', '${op.np||''}')"><div style="font-weight:600;">${op.nome}</div><div style="color:var(--text-muted); font-size:11px;">NP: ${op.np||'S/N'} | ${op.maquina||'PENDENTE'}</div></div>`).join('');
 
 }
 
@@ -1971,11 +2083,11 @@ const df = av.data ? formatarDataBR(av.data) : '-';
 
 return `<div style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px;">
 
-<p style="font-size:11px; color:var(--text-muted);">📅 ${df} &nbsp;|&nbsp; 🚜 ${av.maquina||'-'}</p>
+<p style="font-size:11px; color:var(--text-muted);"><svg class="icone-fino" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${df} &nbsp;|&nbsp; ${av.maquina||'-'}</p>
 
 <p>Op: ${av.nome||'-'} — Nota: <span style="color:var(--forest); font-size:15px; font-weight:700;">${av.nota||'-'}</span></p>
 
-<div style="display:flex; gap:6px; margin-top:4px;"><button class="btn-ico" style="background:var(--primary);color:white; font-size:10px; padding:4px 8px;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')">✏️ Editar</button><button class="btn-ico btn-ico-danger" style="font-size:10px; padding:4px 8px;" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div>
+<div style="display:flex; gap:6px; margin-top:4px;"><button class="btn-ico" style="background:var(--primary);color:white; font-size:10px; padding:4px 8px;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button><button class="btn-ico btn-ico-danger" style="font-size:10px; padding:4px 8px;" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div>
 
 </div>`;
 
@@ -2009,9 +2121,93 @@ else if (nota >= 98 && nota <= 100) { badge.innerText = "🔵 EXCELENTE"; badge.
 
 
 
+// ---- Itens novos (v2.0): Altura de Toco e Casca Solta ----
+// Mesma logica da previa aprovada pelo Joao. Registro antigo, sem estes
+// campos, e tratado como "sem resposta" (nada aparece na Luna/WhatsApp).
+const MAX_TOCOS = 50;
+
+function normalizarAlturasToco(quantidade, alturas) {
+
+const qtd = Math.max(0, Math.min(MAX_TOCOS, Math.floor(Number(quantidade) || 0)));
+
+const lista = Array.isArray(alturas) ? alturas : [];
+
+return Array.from({ length: qtd }, (_, i) => String(lista[i] ?? "").trim());
+
+}
+
+function resumoAlturaToco(a) {
+
+if (!a || a.alturaToco !== "Sim") return null;
+
+const alturas = normalizarAlturasToco(a.alturaTocoQtd, a.alturaTocoAlturas).filter(v => v !== "");
+
+const qtd = Math.floor(Number(a.alturaTocoQtd) || 0);
+
+if (!qtd && !alturas.length) return "quantidade não informada";
+
+const total = qtd || alturas.length;
+
+const base = `${total} ${total === 1 ? "toco" : "tocos"}`;
+
+return alturas.length ? `${base}: ${alturas.map(v => `${v} cm`).join(", ")}` : base;
+
+}
+
+function resumoCascaSolta(a) {
+
+if (!a || a.cascaSolta !== "Sim") return null;
+
+const qtd = Math.floor(Number(a.cascaSoltaQtd) || 0);
+
+if (!qtd) return "quantidade não informada";
+
+return `${qtd} ${qtd === 1 ? "pilha" : "pilhas"}`;
+
+}
+
+// Um campo de altura por toco, conforme a quantidade digitada.
+let alturasTocoGuardadas = [];
+
+function desenharAlturasToco() {
+
+const caixa = document.getElementById('alturas-toco');
+
+if (!caixa) return;
+
+caixa.querySelectorAll('.altura-toco-campo').forEach((c, i) => { alturasTocoGuardadas[i] = c.value; });
+
+const alturas = normalizarAlturasToco(document.getElementById('inp-qtd-alturaToco').value, alturasTocoGuardadas);
+
+caixa.innerHTML = alturas.map((v, i) => `<div class="altura-toco-campo-grupo"><label>Altura do toco ${i + 1} (cm)</label><input type="text" inputmode="decimal" class="altura-toco-campo" placeholder="Ex: 14" value="${String(v).replace(/"/g, '&quot;')}"></div>`).join('');
+
+caixa.querySelectorAll('.altura-toco-campo').forEach((c, i) => c.addEventListener('input', () => { alturasTocoGuardadas[i] = c.value; }));
+
+}
+
+function adicionarToco() {
+
+const campo = document.getElementById('inp-qtd-alturaToco');
+
+campo.value = String(Math.min(MAX_TOCOS, (Number(campo.value) || 0) + 1));
+
+desenharAlturasToco();
+
+const campos = document.querySelectorAll('.altura-toco-campo');
+
+if (campos.length) campos[campos.length - 1].focus();
+
+}
+
+function lerAlturasTocoDoFormulario() {
+
+return [...document.querySelectorAll('.altura-toco-campo')].map(c => c.value.trim());
+
+}
+
 function verificarPills() {
 
-['casca','feixe','ponteira'].forEach(p => {
+['casca','feixe','ponteira','alturaToco','cascaSolta'].forEach(p => {
 
 let r = document.querySelector(`input[name="${p}"]:checked`);
 
@@ -2022,6 +2218,11 @@ if(r && (r.value === "Sim" || r.value === "Fora do Padrão")) div.classList.add(
 else { div.classList.remove('ativo'); document.getElementById(`inp-qtd-${p}`).value = ""; }
 
 });
+
+// Altura de Toco diferente de Sim: apaga tambem as alturas digitadas.
+const rToco = document.querySelector('input[name="alturaToco"]:checked');
+
+if(!rToco || rToco.value !== "Sim") { alturasTocoGuardadas = []; desenharAlturasToco(); }
 
 }
 
@@ -2047,7 +2248,7 @@ filtrados.slice(0, 8).forEach(op => {
 
 dropdown.innerHTML += `<div class="search-item" onclick="selecionarOperadorOmnibox(${op.id}, '${op.nome}', '${op.maquina||''}', '${op.np||''}')">
 
-<div style="font-weight:600;">ID ${op.id} - ${op.nome}</div><div style="color:var(--text-muted); font-size:11px;">NP: ${op.np||'S/N'} | 🚜 ${op.maquina||'PENDENTE'}</div></div>`;
+<div style="font-weight:600;">ID ${op.id} - ${op.nome}</div><div style="color:var(--text-muted); font-size:11px;">NP: ${op.np||'S/N'} | ${op.maquina||'PENDENTE'}</div></div>`;
 
 });
 
@@ -2137,6 +2338,18 @@ if(av.ponteira) { const r = document.getElementById(av.ponteira === 'Sim' ? 'pon
 
 document.getElementById('inp-qtd-ponteira').value = av.ponteiraQtd || '';
 
+if(av.alturaToco) { const r = document.getElementById(av.alturaToco === 'Sim' ? 'altura-toco-sim' : 'altura-toco-nao'); if(r) r.checked = true; }
+
+document.getElementById('inp-qtd-alturaToco').value = av.alturaTocoQtd || '';
+
+alturasTocoGuardadas = Array.isArray(av.alturaTocoAlturas) ? [...av.alturaTocoAlturas] : [];
+
+desenharAlturasToco();
+
+if(av.cascaSolta) { const r = document.getElementById(av.cascaSolta === 'Sim' ? 'casca-solta-sim' : 'casca-solta-nao'); if(r) r.checked = true; }
+
+document.getElementById('inp-qtd-cascaSolta').value = av.cascaSoltaQtd || '';
+
 verificarPills();
 
 document.getElementById('inp-obs').value = av.obs || '';
@@ -2225,7 +2438,9 @@ function limparFormularioDeApontamento() {
 
 document.getElementById('inp-nota').value = ""; atualizarStatus();
 
-['inp-med1','inp-med2','inp-aprov','inp-toco','inp-qtd-casca','inp-qtd-feixe','inp-qtd-ponteira','inp-obs'].forEach(id => document.getElementById(id).value = "");
+['inp-med1','inp-med2','inp-aprov','inp-toco','inp-qtd-casca','inp-qtd-feixe','inp-qtd-ponteira','inp-qtd-alturaToco','inp-qtd-cascaSolta','inp-obs'].forEach(id => document.getElementById(id).value = "");
+
+alturasTocoGuardadas = []; desenharAlturasToco();
 
 document.querySelectorAll('.pill-group input[type="radio"]').forEach(r => r.checked = false);
 
@@ -2268,6 +2483,10 @@ feixe: getRadio('feixe'), feixeQtd: document.getElementById('inp-qtd-feixe').val
 
 ponteira: getRadio('ponteira'), ponteiraQtd: document.getElementById('inp-qtd-ponteira').value.trim(),
 
+alturaToco: getRadio('alturaToco'), alturaTocoQtd: document.getElementById('inp-qtd-alturaToco').value.trim(), alturaTocoAlturas: lerAlturasTocoDoFormulario(),
+
+cascaSolta: getRadio('cascaSolta'), cascaSoltaQtd: document.getElementById('inp-qtd-cascaSolta').value.trim(),
+
 obs: document.getElementById('inp-obs').value.trim(), fotos: arrayFotosGlobal,
 
 synced: false
@@ -2279,7 +2498,7 @@ db.transaction(["inspecoes"], "readwrite").objectStore("inspecoes").put(registro
 
 if(!navigator.onLine) { alert(editando ? "Alterações gravadas localmente (Modo Offline)!" : "Auditoria Gravada localmente (Modo Offline)!"); }
 
-else { mostrarToast(editando ? "✏️ Apontamento atualizado!" : "💾 Gravado com sucesso!"); }
+else { mostrarToast(editando ? "Apontamento atualizado!" : "Gravado com sucesso!"); }
 
 
 document.getElementById('form-cadastro').style.display = 'none';
@@ -2448,7 +2667,7 @@ async function sincronizarComNuvem(silent = false) {
 
 async function executarSincronizacao(silent = false) {
     let btn = document.getElementById('btn-sync-nuvem');
-    let textoOriginal = btn ? btn.innerHTML : "🔄 Sincronizar com o Firebase";
+    let textoOriginal = btn ? btn.innerHTML : "Sincronizar com o Firebase";
     if(btn) { btn.innerHTML = "⏳ A sincronizar..."; btn.style.opacity = "0.7"; btn.disabled = true; }
     if(silent) mostrarToast("⏳ A sincronizar dados em segundo plano...");
 
@@ -2472,11 +2691,11 @@ async function executarSincronizacao(silent = false) {
         renderizarTabelaMaquinasCRUD();
         atualizarDropdownsDeMaquinas();
 
-        if(!silent) alert("🚀 Sucesso! Sincronização com o Firebase concluída." + (qtdEnviada > 0 ? ` (${qtdEnviada} avaliação(ões) enviada(s))` : ''));
-        else mostrarToast("✅ Dados atualizados com a nuvem!");
+        if(!silent) alert("Sucesso! Sincronização com o Firebase concluída." + (qtdEnviada > 0 ? ` (${qtdEnviada} avaliação(ões) enviada(s))` : ''));
+        else mostrarToast("Dados atualizados com a nuvem!");
     } catch(err) {
-        if(!silent) alert("❌ Ocorreu um erro de conexão. Verifique a sua internet.");
-        else mostrarToast("❌ Erro ao sincronizar. O App tentará mais tarde.");
+        if(!silent) alert("Ocorreu um erro de conexão. Verifique a sua internet.");
+        else mostrarToast("Erro ao sincronizar. O App tentará mais tarde.");
         console.error('Erro na sincronização com Firebase:', err);
     } finally {
         if(btn) { btn.innerHTML = textoOriginal; btn.style.opacity = "1"; btn.disabled = false; }
@@ -2620,7 +2839,7 @@ function atualizarInfoPeriodoAtual() {
         [...periodos].sort((a, b) => b.dataInicio.localeCompare(a.dataInicio)).map(p => `
 <div class="periodo-linha">
 <div class="info"><strong>${escHTML(p.label)}</strong><br>${formatarDataBR(p.dataInicio)} a ${formatarDataBR(p.dataFim)} — ${contarAvaliacoesNoIntervalo(p.dataInicio, p.dataFim)} aval.</div>
-<div style="display:flex; gap:4px; flex-shrink:0;"><button class="btn-ico" style="background:var(--primary);color:white;" onclick="abrirModalPeriodo('${escHTML(p.id)}')">✏️</button><button class="btn-ico btn-ico-danger" style="margin-right:0;" onclick="removerPeriodo('${escHTML(p.id)}')">✕</button></div>
+<div style="display:flex; gap:4px; flex-shrink:0;"><button class="btn-ico" style="background:var(--primary);color:white;" onclick="abrirModalPeriodo('${escHTML(p.id)}')" aria-label="Editar"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button><button class="btn-ico btn-ico-danger" style="margin-right:0;" onclick="removerPeriodo('${escHTML(p.id)}')">✕</button></div>
 </div>`).join('');
 }
 
@@ -2679,10 +2898,10 @@ function atualizarPreviewPeriodo() {
     const v = validarIntervaloPeriodo(iniEl.value, fimEl.value, periodoEditandoId);
     btn.disabled = !v.ok;
     btn.style.opacity = v.ok ? '1' : '0.5';
-    if (!v.ok) { box.className = 'preview-periodo erro'; box.innerText = '⚠️ ' + v.erro; return; }
+    if (!v.ok) { box.className = 'preview-periodo erro'; box.innerText = v.erro; return; }
     const outros = getPeriodosFechados().filter(q => q.id !== periodoEditandoId).concat([{ dataInicio: iniEl.value, dataFim: fimEl.value }]);
     box.className = 'preview-periodo ok';
-    box.innerText = (v.qtd === 0 ? '⚠️ Nenhuma avaliação encontrada neste intervalo.' : `✅ ${v.qtd} avaliação(ões) entre ${formatarDataBR(iniEl.value)} e ${formatarDataBR(fimEl.value)}.`)
+    box.innerText = (v.qtd === 0 ? 'Nenhuma avaliação encontrada neste intervalo.' : `${v.qtd} avaliação(ões) entre ${formatarDataBR(iniEl.value)} e ${formatarDataBR(fimEl.value)}.`)
         + `\nO período atual passará a começar em ${formatarDataBR(calcularInicioAtual(outros))}.`;
 }
 
@@ -2709,7 +2928,7 @@ function salvarPeriodoDoModal() {
         if (idx < 0) { alert('Período não encontrado.'); fecharModalPeriodo(); return; }
         lista[idx] = { ...lista[idx], label: nome, dataInicio: ini, dataFim: fim, totalAvaliacoes: v.qtd, editadoEm: new Date().toISOString(), synced: false };
         setPeriodosFechados(lista);
-        mostrarToast('✏️ Período atualizado.');
+        mostrarToast('Período atualizado.');
     } else {
         if (v.qtd === 0 && !confirm('Não há nenhuma avaliação neste intervalo. Deseja fechar o período mesmo assim?')) return;
         if (!confirm(`Confirmar o fechamento de "${nome}"?\n\n${formatarDataBR(ini)} a ${formatarDataBR(fim)} — ${v.qtd} avaliação(ões).\n\nUm backup será baixado. Nenhuma avaliação é apagada.`)) return;
@@ -2717,7 +2936,7 @@ function salvarPeriodoDoModal() {
         baixarBackupPeriodo(nome, ini, fim, dados);
         lista.push({ id: 'PER-' + Date.now(), label: nome, dataInicio: ini, dataFim: fim, fechadoEm: new Date().toISOString(), totalAvaliacoes: v.qtd, synced: false });
         setPeriodosFechados(lista);
-        mostrarToast(`✅ Período "${nome}" fechado.`);
+        mostrarToast(`Período "${nome}" fechado.`);
     }
     fecharModalPeriodo();
     preencherSeletorPeriodo();
@@ -2736,7 +2955,7 @@ function removerPeriodo(id) {
     preencherSeletorPeriodo();
     atualizarInfoPeriodoAtual();
     renderizarDashboard();
-    mostrarToast('🗑️ Fechamento removido.');
+    mostrarToast('Fechamento removido.');
 }
 
 // ----- Sincronização dos períodos com o Firebase -----
@@ -2818,9 +3037,9 @@ logsTable.innerHTML += `<tr>
 
 <td>${item.nome.split(' ')[0]}<br><span style="color:var(--text-muted);font-size:9px;">${item.maquina}</span></td>
 
-<td><strong style="color:var(--primary); font-size:13px;">${item.nota||'-'}</strong><br><span style="font-size:8px;">${item.synced ? '✅ Nuvem' : '⏳ Pend.'}</span></td>
+<td><strong style="color:var(--primary); font-size:13px;">${item.nota||'-'}</strong><br><span style="font-size:8px;">${item.synced ? 'Nuvem' : 'Pendente'}</span></td>
 
-<td><button class="btn-ico" style="background:var(--primary);color:white;" onclick="abrirEdicaoInspecao('${item.idAvaliacao}')">✏️</button> <button class="btn-ico btn-ico-danger" onclick="excluirInspecao('${item.idAvaliacao}')">✕</button></td>
+<td><button class="btn-ico" style="background:var(--primary);color:white;" onclick="abrirEdicaoInspecao('${item.idAvaliacao}')" aria-label="Editar"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button> <button class="btn-ico btn-ico-danger" onclick="excluirInspecao('${item.idAvaliacao}')">✕</button></td>
 
 </tr>`;
 
@@ -2861,7 +3080,15 @@ if(av.aprov){ t+=`- Aproveitamento: ${av.aprov} cm\n`; apontou=true;}
 
 if(av.toco){ t+=`- Toco: ${av.toco} cm\n`; apontou=true;}
 
+const resumoTocosWhats = resumoAlturaToco(av);
+
+if(resumoTocosWhats){ t+=`- Altura de Toco: Sim (${resumoTocosWhats})\n`; apontou=true;}
+
 if(av.casca === 'Sim'){ t+=`- Casca: Sim (${av.cascaQtd})\n`; apontou=true;}
+
+const resumoPilhasWhats = resumoCascaSolta(av);
+
+if(resumoPilhasWhats){ t+=`- Casca Solta: Sim (${resumoPilhasWhats})\n`; apontou=true;}
 
 if(av.feixe === 'Fora do Padrão'){ t+=`- Feixe: Fora (${av.feixeQtd})\n`; apontou=true;}
 
@@ -3056,7 +3283,7 @@ htmlStr += `<div style="border-bottom:1px solid var(--border); padding-bottom:10
 
 <input type="checkbox" class="chk-export-item" value="${av.idAvaliacao}" style="margin-top:3px;">
 
-<div style="flex:1;"><p style="font-size:11px; color:var(--text-muted);">📅 ${df} &nbsp;|&nbsp; UP ${av.up || 'não informada'} &nbsp;|&nbsp; ${av.maquina}</p><p>Nota: <span style="color:var(--forest); font-size:15px; font-weight:700;">${av.nota||'-'}</span></p><div style="display:flex; gap:6px; margin-top:4px;"><button class="btn-ico" style="background:var(--primary);color:white; font-size:10px; padding:4px 8px;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')">✏️ Editar</button><button class="btn-ico btn-ico-danger" style="font-size:10px; padding:4px 8px;" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div></div>
+<div style="flex:1;"><p style="font-size:11px; color:var(--text-muted);"><svg class="icone-fino" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${df} &nbsp;|&nbsp; UP ${av.up || 'não informada'} &nbsp;|&nbsp; ${av.maquina}</p><p>Nota: <span style="color:var(--forest); font-size:15px; font-weight:700;">${av.nota||'-'}</span></p><div style="display:flex; gap:6px; margin-top:4px;"><button class="btn-ico" style="background:var(--primary);color:white; font-size:10px; padding:4px 8px;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button><button class="btn-ico btn-ico-danger" style="font-size:10px; padding:4px 8px;" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div></div>
 
 </div>`;
 
@@ -3106,7 +3333,7 @@ htmlStr += `<div style="border-bottom:1px solid var(--border); padding-bottom:10
 
 <input type="checkbox" class="chk-export-item" value="${av.idAvaliacao}" style="margin-top:3px;">
 
-<div style="flex:1;"><p style="font-size:11px; color:var(--text-muted);">📅 ${df} &nbsp;|&nbsp; UP ${av.up || 'não informada'}</p><p>Op: ${av.nome}</p><p>Nota: <span style="color:var(--primary); font-size:15px; font-weight:700;">${av.nota||'-'}</span></p><div style="display:flex; gap:6px; margin-top:4px;"><button class="btn-ico" style="background:var(--primary);color:white; font-size:10px; padding:4px 8px;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')">✏️ Editar</button><button class="btn-ico btn-ico-danger" style="font-size:10px; padding:4px 8px;" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div></div>
+<div style="flex:1;"><p style="font-size:11px; color:var(--text-muted);"><svg class="icone-fino" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${df} &nbsp;|&nbsp; UP ${av.up || 'não informada'}</p><p>Op: ${av.nome}</p><p>Nota: <span style="color:var(--primary); font-size:15px; font-weight:700;">${av.nota||'-'}</span></p><div style="display:flex; gap:6px; margin-top:4px;"><button class="btn-ico" style="background:var(--primary);color:white; font-size:10px; padding:4px 8px;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button><button class="btn-ico btn-ico-danger" style="font-size:10px; padding:4px 8px;" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div></div>
 
 </div>`;
 
@@ -3309,7 +3536,7 @@ async function atualizarTextoVersaoApp() {
 
 async function verificarAtualizacaoApp(manual = false) {
     if (verificandoApp) return false;
-    if (!navigator.onLine) { if (manual) mostrarToast('📴 Sem internet para verificar a atualização.'); return false; }
+    if (!navigator.onLine) { if (manual) mostrarToast('Sem internet para verificar a atualização.'); return false; }
     verificandoApp = true;
     const btn = document.getElementById('btn-verificar-update');
     if (manual && btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
@@ -3329,11 +3556,11 @@ async function verificarAtualizacaoApp(manual = false) {
             return true;
         }
         esconderBannerAtualizacao();
-        if (manual) mostrarToast('✅ Você já está na versão mais recente (v' + APP_VERSAO + ').');
+        if (manual) mostrarToast('Você já está na versão mais recente (v' + APP_VERSAO + ').');
         return false;
     } catch (err) {
         console.warn('Não foi possível verificar a atualização:', err);
-        if (manual) mostrarToast('❌ Não foi possível verificar agora. Tente de novo com sinal melhor.');
+        if (manual) mostrarToast('Não foi possível verificar agora. Tente de novo com sinal melhor.');
         return false;
     } finally {
         verificandoApp = false;
@@ -3355,7 +3582,7 @@ function recarregarSemCache() {
 
 function aplicarAtualizacaoApp() {
     if (formularioEmPreenchimento() && !confirm('Há uma auditoria sendo preenchida que ainda NÃO foi gravada. Se atualizar agora, o que foi digitado será perdido.\n\nAtualizar mesmo assim?')) return;
-    mostrarToast('🔄 Atualizando o app...');
+    mostrarToast('Atualizando o app...');
     setTimeout(recarregarSemCache, 500);
 }
 
