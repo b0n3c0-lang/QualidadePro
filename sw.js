@@ -2,7 +2,7 @@
 // IMPORTANTE: aumente o número da versão (v2.0 -> v2.1 -> v2.2...) toda vez que publicar
 // uma atualização do app no GitHub. Isso descarta o cache antigo e faz os aparelhos
 // receberem a versão nova (junto com o aviso "Nova versão disponível" dentro do app).
-const CACHE_NAME = 'qualidade-sp3-v2.0';
+const CACHE_NAME = 'qualidade-sp3-v2.0.1';
 const PREFIXO_CACHE = 'qualidade-sp3-';
 
 // Arquivos do próprio app: precisam estar no cache para o app abrir sem internet

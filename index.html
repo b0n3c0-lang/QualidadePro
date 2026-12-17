@@ -271,7 +271,27 @@ body.dark-mode .photo-upload-zone { background: #141B26; }
 .chart-container { position: relative; height: 220px; width: 100%; margin-bottom: 12px; background: var(--surface); padding: 8px; border-radius: 10px; }
 .chart-empty-msg { display: flex; align-items: center; justify-content: center; height: 100%; text-align: center; color: var(--text-muted); font-size: 12px; padding: 0 20px; }
 
-.chk-export-item { transform: scale(1.3); cursor: pointer; margin-right: 12px; accent-color: #177245; }
+.chk-export-item { cursor: pointer; accent-color: #177245; }
+/* v2.0.1: caixa de seleção/radio não herda o tamanho dos campos de texto
+   (era isso que deixava os quadrados gigantes nas listas no celular) */
+input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; min-height: 0; padding: 0; flex: 0 0 auto; accent-color: #177245; cursor: pointer; }
+.selecionar-todos { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--forest); font-weight: 700; cursor: pointer; margin-bottom: 6px; padding: 8px 2px; min-height: 44px; }
+.auditoria-item { display: flex; gap: 11px; align-items: flex-start; border-bottom: 1px solid var(--border); padding: 13px 2px; }
+.auditoria-item .chk-export-item { margin-top: 2px; }
+.auditoria-info { flex: 1; min-width: 0; }
+.auditoria-nome { font-weight: 700; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.auditoria-meta { font-size: 12px; color: var(--text-muted); line-height: 1.45; margin-top: 2px; overflow-wrap: anywhere; }
+.auditoria-nota { font-size: 14px; margin-top: 3px; }
+.auditoria-nota span { color: var(--forest); font-size: 17px; font-weight: 800; }
+.auditoria-acoes { display: flex; gap: 8px; margin-top: 9px; flex-wrap: wrap; }
+.auditoria-acoes .btn-ico { min-height: 42px; padding: 9px 16px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; margin-right: 0; }
+.whatsapp-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: rgba(37,211,102,0.10); border: 1px solid rgba(37,211,102,0.45); border-radius: 12px; padding: 10px 12px; margin-bottom: 15px; font-size: 13px; }
+.whatsapp-box .whats-texto { flex: 1; min-width: 150px; line-height: 1.4; }
+.whatsapp-box .whats-numero { font-weight: 800; }
+.btn-whats-acao { border: 1px solid var(--border); background: var(--surface); color: var(--text-main); border-radius: 9px; padding: 9px 13px; min-height: 42px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.btn-whats-remover { color: var(--danger); border-color: #E5B4B0; }
+.ajuda-privacidade { font-size: 11px; color: var(--text-muted); line-height: 1.5; margin-top: 6px; }
+.erro-campo { display: none; font-size: 12px; font-weight: 700; color: var(--danger); margin-top: 6px; line-height: 1.4; }
 
 
 
@@ -828,11 +848,11 @@ Compartilhar Selecionados
 
 Últimos Lançamentos
 
-<label style="font-size:11px; color:var(--text-muted); font-weight:600; cursor:pointer;">
+<label class="selecionar-todos" style="margin-bottom:0; padding:4px 2px;">
 
-<input type="checkbox" id="chk-dash-all" style="width:auto; transform:scale(1.2); margin-right:5px;" onchange="toggleDashCheckboxes(this)">
+<input type="checkbox" id="chk-dash-all" onchange="toggleDashCheckboxes(this)">
 
-Marcar Tudo
+<span>Marcar Tudo</span>
 
 </label>
 
@@ -888,6 +908,10 @@ Marcar Tudo
 
 <div class="form-group"><label>Máquina Base</label><select id="crud-op-maquina"></select></div>
 
+<div class="form-group"><label>WhatsApp do operador (com DDD)</label><input type="tel" id="crud-op-whatsapp" inputmode="tel" autocomplete="tel" placeholder="Ex: (11) 98765-4321" oninput="formatarCampoWhatsApp(this)"><p class="ajuda-privacidade">Opcional. Fica salvo neste cadastro para enviar o resultado direto ao WhatsApp dele, sem procurar o contato. O número é usado só para isso.</p><p class="erro-campo" id="crud-op-whatsapp-erro"></p></div>
+
+<button class="btn btn-danger" id="btn-remover-whatsapp-crud" style="display:none;" onclick="removerWhatsAppDoFormulario()">Remover WhatsApp salvo</button>
+
 <button class="btn btn-primary" onclick="salvarOperadorCRUD()">Salvar Cadastro</button>
 
 <button class="btn" style="background:var(--text-muted); display:none; color:white;" id="btn-cancelar-edit" onclick="limparFormOperador()">Cancelar</button>
@@ -914,7 +938,9 @@ Marcar Tudo
 
 <div class="card-title" id="page-op-nome" style="font-size:17px; border:none; margin-bottom:0;">Nome</div>
 
-<p style="color:var(--primary); font-weight:600; font-size:12px; margin-bottom:15px;" id="page-op-detalhes">Detalhes</p>
+<p style="color:var(--primary); font-weight:600; font-size:12px; margin-bottom:12px;" id="page-op-detalhes">Detalhes</p>
+
+<div id="page-op-whatsapp"></div>
 
 <div class="chart-container"><canvas id="graficoEvolucaoOperador"></canvas></div>
 
@@ -936,9 +962,9 @@ Enviar Marcados
 
 </div>
 
-<label style="font-size: 12px; color: var(--forest); font-weight: 600; cursor: pointer; display:block; margin-bottom:15px;">
+<label class="selecionar-todos">
 
-<input type="checkbox" id="chk-all-op" style="width:auto; transform:scale(1.2); margin-right:6px;" onchange="toggleAllCheckboxesOp(this)">Selecionar Todos
+<input type="checkbox" id="chk-all-op" onchange="toggleAllCheckboxesOp(this)"><span>Selecionar Todos</span>
 
 </label>
 
@@ -1000,9 +1026,9 @@ Enviar Marcados
 
 </div>
 
-<label style="font-size: 12px; color: var(--forest); font-weight: 600; cursor: pointer; display:block; margin-bottom:15px;">
+<label class="selecionar-todos">
 
-<input type="checkbox" id="chk-all-maq" style="width:auto; transform:scale(1.2); margin-right:6px;" onchange="toggleAllCheckboxesMaq(this)">Selecionar Todos
+<input type="checkbox" id="chk-all-maq" onchange="toggleAllCheckboxesMaq(this)"><span>Selecionar Todos</span>
 
 </label>
 
@@ -1301,6 +1327,17 @@ Qualidade SP3 Enterprise, desenvolvido por <strong>FonTech Soluções Florestais
 </div>
 </div>
 
+<div class="modal-overlay" id="modal-whatsapp" onclick="if(event.target === this) fecharModalWhatsApp()">
+<div class="modal-box">
+<div class="card-title" id="modal-whatsapp-titulo" style="color:#128C4B;">WhatsApp do operador</div>
+<p style="font-size:13px; line-height:1.55; margin-bottom:14px;" id="modal-whatsapp-texto">Informe o WhatsApp dele uma única vez: fica salvo no cadastro e, nas próximas, o resultado vai direto para ele.</p>
+<div class="form-group"><label>WhatsApp (com DDD)</label><input type="tel" id="modal-whatsapp-numero" inputmode="tel" autocomplete="tel" placeholder="Ex: (11) 98765-4321" oninput="formatarCampoWhatsApp(this)"><p class="ajuda-privacidade">O número fica salvo junto do cadastro do operador e é usado só para enviar o resultado. Dá para trocar ou remover depois, no cadastro ou no histórico dele.</p><p class="erro-campo" id="modal-whatsapp-erro"></p></div>
+<button class="btn btn-whatsapp" onclick="salvarWhatsAppEEnviar()">Salvar e enviar</button>
+<button class="btn" id="btn-whats-sem-salvar" style="background:var(--text-muted); color:white;" onclick="enviarWhatsAppSemSalvar()">Enviar sem salvar</button>
+<button class="btn" style="background:transparent; color:var(--text-muted); margin-bottom:0;" onclick="fecharModalWhatsApp()">Cancelar</button>
+</div>
+</div>
+
 <div id="toast">Mensagem da Nuvem</div>
 
 
@@ -1329,7 +1366,7 @@ const COL_MAQUINAS = 'qualidade_maquinas';
 const COL_PERIODOS = 'qualidade_periodos';
 // Versão só informativa (aparece em Configurações > Atualização do App). A detecção de versão nova
 // NÃO depende dela: o app compara o próprio código com o publicado no servidor.
-const APP_VERSAO = '2.0';
+const APP_VERSAO = '2.0.1';
 
 
 
@@ -3031,7 +3068,7 @@ totalNotas += parseFloat(item.nota) || 0;
 
 logsTable.innerHTML += `<tr>
 
-<td><input type="checkbox" class="chk-dash-export" value="${item.idAvaliacao}" style="width:16px;height:16px;accent-color:var(--forest);"></td>
+<td><input type="checkbox" class="chk-dash-export" value="${item.idAvaliacao}" aria-label="Selecionar auditoria"></td>
 
 <td><span style="font-weight:600;">${formatarDataBR(item.data)}</span><br><span style="color:var(--text-muted);font-size:9px;">UP ${item.up||'-'}</span></td>
 
@@ -3104,6 +3141,148 @@ if(!apontou) t += `✅ Sem desvios.\n`; return t;
 
 
 
+
+// ----- WhatsApp salvo por operador (v2.0.1) -----
+// O número fica no próprio cadastro do operador (campo "whatsapp", só dígitos
+// com código do país), então acompanha a sincronização que já existe
+// (localStorage + Firestore qualidade_operadores). Nunca vai para o código.
+
+function normalizarWhatsApp(valor) {
+    let d = String(valor || '').replace(/\D/g, '');
+    if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+    if (d.length !== 10 && d.length !== 11) return null;
+    const ddd = d.slice(0, 2), numero = d.slice(2);
+    if (!/^[1-9][0-9]$/.test(ddd)) return null;
+    if (numero.length === 9 && numero[0] !== '9') return null;
+    if (numero.length === 8 && !/^[2-9]/.test(numero)) return null;
+    return '55' + ddd + numero;
+}
+
+function formatarWhatsApp(valor) {
+    const n = normalizarWhatsApp(valor);
+    if (!n) return '';
+    const ddd = n.slice(2, 4), numero = n.slice(4);
+    const corte = numero.length - 4;
+    return `(${ddd}) ${numero.slice(0, corte)}-${numero.slice(corte)}`;
+}
+
+function formatarCampoWhatsApp(campo) {
+    let d = campo.value.replace(/\D/g, '');
+    if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
+    d = d.slice(0, 11);
+    if (d.length <= 2) campo.value = d ? `(${d}` : '';
+    else if (d.length <= 6) campo.value = `(${d.slice(0, 2)}) ${d.slice(2)}`;
+    else if (d.length <= 10) campo.value = `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    else campo.value = `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+function linkWhatsApp(numeroSalvo, texto) {
+    const n = normalizarWhatsApp(numeroSalvo);
+    return n
+        ? 'https://wa.me/' + n + '?text=' + encodeURIComponent(texto)
+        : 'https://api.whatsapp.com/send?text=' + encodeURIComponent(texto);
+}
+
+function operadorPorId(id) {
+    return baseOperadoresLocal.find(o => String(o.id) === String(id)) || null;
+}
+
+// Operador único dos registros marcados (para mandar direto ao WhatsApp dele).
+// Com vários operadores diferentes, devolve null e o envio segue como antes.
+function operadorUnicoDosRegistros(registros) {
+    const ids = [...new Set(registros.map(av => String(av.operadorId)))];
+    if (ids.length !== 1 || ids[0] === 'undefined' || ids[0] === 'null') return null;
+    return operadorPorId(ids[0]);
+}
+
+function salvarWhatsAppOperador(op, numeroNormalizado) {
+    op.whatsapp = numeroNormalizado || '';
+    localStorage.setItem('qp_operadores_v17', JSON.stringify(baseOperadoresLocal));
+    renderizarTabelaOperadoresCRUD();
+    if (operadorHistoricoAtual !== null && String(operadorHistoricoAtual) === String(op.id)) renderizarWhatsAppHistorico(op);
+    if (navigator.onLine) pushOperadoresPendentes().catch(() => console.warn('WhatsApp salvo localmente, sincroniza com a nuvem depois.'));
+}
+
+let envioWhatsAppPendente = null; // { operadorId, texto }
+
+function compartilharWhatsApp(texto, registros) {
+    const op = registros && registros.length ? operadorUnicoDosRegistros(registros) : null;
+    if (op && normalizarWhatsApp(op.whatsapp)) {
+        window.location.href = linkWhatsApp(op.whatsapp, texto);
+        return;
+    }
+    if (op) { abrirModalWhatsApp(op, texto); return; }
+    window.location.href = linkWhatsApp('', texto);
+}
+
+function abrirModalWhatsApp(op, texto) {
+    envioWhatsAppPendente = { operadorId: op.id, texto: texto || null };
+    document.getElementById('modal-whatsapp-titulo').innerText = 'WhatsApp de ' + (op.nome || 'operador');
+    document.getElementById('modal-whatsapp-texto').innerText = texto
+        ? 'Informe o WhatsApp dele uma única vez: fica salvo no cadastro e, nas próximas, o resultado vai direto para ele, sem procurar o contato.'
+        : 'Informe o WhatsApp dele: fica salvo no cadastro e o resultado passa a ir direto para ele, sem procurar o contato.';
+    document.getElementById('btn-whats-sem-salvar').style.display = texto ? 'flex' : 'none';
+    const campo = document.getElementById('modal-whatsapp-numero');
+    campo.value = formatarWhatsApp(op.whatsapp);
+    document.getElementById('modal-whatsapp-erro').style.display = 'none';
+    document.getElementById('modal-whatsapp').classList.add('ativo');
+    setTimeout(() => campo.focus(), 60);
+}
+
+function fecharModalWhatsApp() {
+    document.getElementById('modal-whatsapp').classList.remove('ativo');
+    envioWhatsAppPendente = null;
+}
+
+function salvarWhatsAppEEnviar() {
+    if (!envioWhatsAppPendente) return;
+    const op = operadorPorId(envioWhatsAppPendente.operadorId);
+    const campo = document.getElementById('modal-whatsapp-numero');
+    const numero = normalizarWhatsApp(campo.value);
+    if (!op) { fecharModalWhatsApp(); return; }
+    if (!numero) {
+        const erro = document.getElementById('modal-whatsapp-erro');
+        erro.innerText = 'Confira o número: precisa do DDD + número, ex.: (11) 98765-4321.';
+        erro.style.display = 'block';
+        campo.focus();
+        return;
+    }
+    const texto = envioWhatsAppPendente.texto;
+    salvarWhatsAppOperador(op, numero);
+    fecharModalWhatsApp();
+    mostrarToast('WhatsApp salvo no cadastro do operador.');
+    if (texto) window.location.href = linkWhatsApp(numero, texto);
+}
+
+function enviarWhatsAppSemSalvar() {
+    if (!envioWhatsAppPendente || !envioWhatsAppPendente.texto) { fecharModalWhatsApp(); return; }
+    const texto = envioWhatsAppPendente.texto;
+    fecharModalWhatsApp();
+    window.location.href = linkWhatsApp('', texto);
+}
+
+function pedirWhatsAppOperador(id) {
+    const op = operadorPorId(id);
+    if (op) abrirModalWhatsApp(op, null);
+}
+
+function removerWhatsAppOperador(id) {
+    const op = operadorPorId(id);
+    if (!op || !normalizarWhatsApp(op.whatsapp)) return;
+    if (!confirm('Remover o WhatsApp salvo de ' + op.nome + '? Na próxima vez que compartilhar, o app pergunta o número de novo.')) return;
+    salvarWhatsAppOperador(op, '');
+    mostrarToast('WhatsApp removido do cadastro.');
+}
+
+function renderizarWhatsAppHistorico(op) {
+    const caixa = document.getElementById('page-op-whatsapp');
+    if (!caixa || !op) return;
+    const numero = formatarWhatsApp(op.whatsapp);
+    caixa.innerHTML = numero
+        ? `<div class="whatsapp-box"><span class="whats-texto">WhatsApp salvo: <span class="whats-numero">${numero}</span><br><span style="color:var(--text-muted); font-size:11px;">Enviar Marcados vai direto para ele.</span></span><button class="btn-whats-acao" onclick="pedirWhatsAppOperador(${op.id})">Trocar</button><button class="btn-whats-acao btn-whats-remover" onclick="removerWhatsAppOperador(${op.id})">Remover</button></div>`
+        : `<div class="whatsapp-box"><span class="whats-texto">Sem WhatsApp salvo.<br><span style="color:var(--text-muted); font-size:11px;">Salve uma vez e o resultado vai direto para ele.</span></span><button class="btn-whats-acao" onclick="pedirWhatsAppOperador(${op.id})">Salvar WhatsApp</button></div>`;
+}
+
 function exportarMarcadosDashboard() {
 
 let chks = document.querySelectorAll('.chk-dash-export:checked');
@@ -3112,15 +3291,17 @@ if(chks.length === 0){ alert("Selecione pelo menos 1 avaliação na tabela de Ú
 
 let texto = `*QualidadeSP3 - RELATÓRIO DIRECIONADO*\nData: ${new Date().toLocaleDateString('pt-PT')}\n\n`;
 
+let registros = [];
+
 Array.from(chks).forEach((chk, i) => {
 
 let av = baseInspecoesLocal.find(a => a.idAvaliacao === chk.value);
 
-if(av){ texto += `*--- AUDITORIA ${i+1} ---*\n${formatarTextoWhatsApp(av)}\n`; }
+if(av){ registros.push(av); texto += `*--- AUDITORIA ${i+1} ---*\n${formatarTextoWhatsApp(av)}\n`; }
 
 });
 
-window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(texto);
+compartilharWhatsApp(texto, registros);
 
 }
 
@@ -3136,15 +3317,17 @@ if(chks.length === 0){ alert("Selecione pelo menos 1!"); return; }
 
 let texto = `*QualidadeSP3 - HISTÓRICO OPERADOR*\n\n`;
 
+let registros = [];
+
 Array.from(chks).forEach((chk, i) => {
 
 let av = baseInspecoesLocal.find(a => a.idAvaliacao === chk.value);
 
-if(av){ texto += `*--- AUDITORIA ${i+1} ---*\n${formatarTextoWhatsApp(av)}\n`; }
+if(av){ registros.push(av); texto += `*--- AUDITORIA ${i+1} ---*\n${formatarTextoWhatsApp(av)}\n`; }
 
 });
 
-window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(texto);
+compartilharWhatsApp(texto, registros);
 
 }
 
@@ -3160,15 +3343,17 @@ if(chks.length === 0){ alert("Selecione pelo menos 1!"); return; }
 
 let texto = `*QualidadeSP3 - HISTÓRICO MÁQUINA*\n\n`;
 
+let registros = [];
+
 Array.from(chks).forEach((chk, i) => {
 
 let av = baseInspecoesLocal.find(a => a.idAvaliacao === chk.value);
 
-if(av){ texto += `*--- AUDITORIA ${i+1} ---*\n${formatarTextoWhatsApp(av)}\n`; }
+if(av){ registros.push(av); texto += `*--- AUDITORIA ${i+1} ---*\n${formatarTextoWhatsApp(av)}\n`; }
 
 });
 
-window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(texto);
+compartilharWhatsApp(texto, registros);
 
 }
 
@@ -3182,7 +3367,7 @@ let texto = `*QualidadeSP3 - RELATÓRIO GERAL COMPLETO*\nData: ${new Date().toLo
 
 baseInspecoesLocal.forEach((av, i) => texto += `*--- AUDITORIA ${i+1} ---*\n${formatarTextoWhatsApp(av)}\n`);
 
-window.location.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(texto);
+compartilharWhatsApp(texto, []);
 
 }
 
@@ -3239,7 +3424,7 @@ let tb = document.querySelector("#table-operadores-crud tbody"); if(!tb) return;
 
 const inativo = op.status === 'Inativa';
 
-tb.innerHTML += `<tr><td>${op.id}</td><td><span class="link-operador" onclick="abrirPaginaHistoricoOperador(${op.id})">${op.nome}</span><br><span style="color:var(--text-muted);font-size:10px;">NP ${op.np||'-'}</span></td><td><span class="badge" style="padding:3px 8px; border-radius:10px; font-size:10px; color:white; background:${inativo ? 'var(--text-muted)' : 'var(--forest)'};">${op.status||'Ativa'}</span></td><td>
+tb.innerHTML += `<tr><td>${op.id}</td><td><span class="link-operador" onclick="abrirPaginaHistoricoOperador(${op.id})">${op.nome}</span><br><span style="color:var(--text-muted);font-size:10px;">NP ${op.np||'-'}<br>WhatsApp: ${formatarWhatsApp(op.whatsapp) || 'não salvo'}</span></td><td><span class="badge" style="padding:3px 8px; border-radius:10px; font-size:10px; color:white; background:${inativo ? 'var(--text-muted)' : 'var(--forest)'};">${op.status||'Ativa'}</span></td><td>
 <button class="btn-ico" style="background:var(--primary);color:white;" onclick="carregarOperadorNoFormCRUD(${op.id})">Editar</button>
 <button class="btn-ico" style="background:${inativo ? 'var(--forest)' : 'var(--text-muted)'};color:white;" onclick="alternarStatusOperadorCRUD(${op.id})">${inativo ? 'Reativar' : 'Inativar'}</button>
 <button class="btn-ico btn-ico-danger" onclick="excluirOperadorCRUD(${op.id})">Excluir</button>
@@ -3271,7 +3456,7 @@ const op = baseOperadoresLocal.find(o => o.id === id); if(!op) return;
 
 document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
 
-document.getElementById('page-op-nome').innerText = op.nome; document.getElementById('page-op-detalhes').innerText = `ID: ${op.id} | NP Suzano: ${op.np||'S/N'} | Máquina Base: ${op.maquina||'N/A'}`;
+document.getElementById('page-op-nome').innerText = op.nome; renderizarWhatsAppHistorico(op); document.getElementById('page-op-detalhes').innerText = `ID: ${op.id} | NP Suzano: ${op.np||'S/N'} | Máquina Base: ${op.maquina||'N/A'}`;
 
 let htmlStr = ""; let lbl = []; let val = []; document.getElementById('chk-all-op').checked = false;
 
@@ -3279,11 +3464,11 @@ baseInspecoesLocal.filter(av => av.operadorId === id).forEach(av => {
 
 let df = formatarDataBR(av.data); lbl.push(`${df} (${av.up})`); val.push(parseFloat(av.nota)||0);
 
-htmlStr += `<div style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px; display:flex; gap:10px; align-items:flex-start;">
+htmlStr += `<div class="auditoria-item">
 
-<input type="checkbox" class="chk-export-item" value="${av.idAvaliacao}" style="margin-top:3px;">
+<input type="checkbox" class="chk-export-item" value="${av.idAvaliacao}" aria-label="Selecionar auditoria de ${df}">
 
-<div style="flex:1;"><p style="font-size:11px; color:var(--text-muted);"><svg class="icone-fino" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${df} &nbsp;|&nbsp; UP ${av.up || 'não informada'} &nbsp;|&nbsp; ${av.maquina}</p><p>Nota: <span style="color:var(--forest); font-size:15px; font-weight:700;">${av.nota||'-'}</span></p><div style="display:flex; gap:6px; margin-top:4px;"><button class="btn-ico" style="background:var(--primary);color:white; font-size:10px; padding:4px 8px;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button><button class="btn-ico btn-ico-danger" style="font-size:10px; padding:4px 8px;" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div></div>
+<div class="auditoria-info"><p class="auditoria-nome">${av.nome || op.nome}</p><p class="auditoria-meta"><svg class="icone-fino" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${df} &nbsp;|&nbsp; UP ${av.up || 'não informada'} &nbsp;|&nbsp; ${av.maquina || '-'}</p><p class="auditoria-nota">Nota: <span>${av.nota||'-'}</span></p><div class="auditoria-acoes"><button class="btn-ico" style="background:var(--primary);color:white;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button><button class="btn-ico btn-ico-danger" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div></div>
 
 </div>`;
 
@@ -3329,11 +3514,11 @@ baseInspecoesLocal.filter(av => av.maquina === nome).forEach(av => {
 
 let df = formatarDataBR(av.data); lbl.push(df); val.push(parseFloat(av.nota)||0);
 
-htmlStr += `<div style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:10px; display:flex; gap:10px; align-items:flex-start;">
+htmlStr += `<div class="auditoria-item">
 
-<input type="checkbox" class="chk-export-item" value="${av.idAvaliacao}" style="margin-top:3px;">
+<input type="checkbox" class="chk-export-item" value="${av.idAvaliacao}" aria-label="Selecionar auditoria de ${df}">
 
-<div style="flex:1;"><p style="font-size:11px; color:var(--text-muted);"><svg class="icone-fino" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${df} &nbsp;|&nbsp; UP ${av.up || 'não informada'}</p><p>Op: ${av.nome}</p><p>Nota: <span style="color:var(--primary); font-size:15px; font-weight:700;">${av.nota||'-'}</span></p><div style="display:flex; gap:6px; margin-top:4px;"><button class="btn-ico" style="background:var(--primary);color:white; font-size:10px; padding:4px 8px;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button><button class="btn-ico btn-ico-danger" style="font-size:10px; padding:4px 8px;" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div></div>
+<div class="auditoria-info"><p class="auditoria-nome">${av.nome || '-'}</p><p class="auditoria-meta"><svg class="icone-fino" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${df} &nbsp;|&nbsp; UP ${av.up || 'não informada'} &nbsp;|&nbsp; ${av.maquina || nome}</p><p class="auditoria-nota">Nota: <span>${av.nota||'-'}</span></p><div class="auditoria-acoes"><button class="btn-ico" style="background:var(--primary);color:white;" onclick="abrirEdicaoInspecao('${av.idAvaliacao}')"><svg class="icone-fino" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Editar</button><button class="btn-ico btn-ico-danger" onclick="excluirInspecao('${av.idAvaliacao}')">✕ Excluir</button></div></div>
 
 </div>`;
 
@@ -3363,9 +3548,21 @@ document.getElementById('view-historico-maquina').classList.add('active');
 
 
 
-function carregarOperadorNoFormCRUD(id) { const op = baseOperadoresLocal.find(o => o.id === id); if(op) { document.getElementById('crud-op-id').value = op.id; document.getElementById('crud-op-id').setAttribute('readonly', true); document.getElementById('crud-op-nome').value = op.nome; document.getElementById('crud-op-np').value = op.np || ""; document.getElementById('crud-op-maquina').value = op.maquina || "PENDENTE"; document.getElementById('btn-cancelar-edit').style.display = "block"; window.scrollTo(0,0); } }
+function carregarOperadorNoFormCRUD(id) { const op = baseOperadoresLocal.find(o => o.id === id); if(op) { document.getElementById('crud-op-id').value = op.id; document.getElementById('crud-op-id').setAttribute('readonly', true); document.getElementById('crud-op-nome').value = op.nome; document.getElementById('crud-op-np').value = op.np || ""; document.getElementById('crud-op-maquina').value = op.maquina || "PENDENTE"; document.getElementById('crud-op-whatsapp').value = formatarWhatsApp(op.whatsapp); document.getElementById('crud-op-whatsapp-erro').style.display = 'none'; document.getElementById('btn-remover-whatsapp-crud').style.display = normalizarWhatsApp(op.whatsapp) ? 'flex' : 'none'; document.getElementById('btn-cancelar-edit').style.display = "block"; window.scrollTo(0,0); } }
 
-function limparFormOperador() { document.getElementById('crud-op-id').value = ""; document.getElementById('crud-op-id').removeAttribute('readonly'); document.getElementById('crud-op-nome').value = ""; document.getElementById('crud-op-np').value = ""; document.getElementById('btn-cancelar-edit').style.display = "none"; }
+function removerWhatsAppDoFormulario() {
+const id = parseInt(document.getElementById('crud-op-id').value);
+const op = operadorPorId(id);
+document.getElementById('crud-op-whatsapp').value = '';
+document.getElementById('btn-remover-whatsapp-crud').style.display = 'none';
+if(op && normalizarWhatsApp(op.whatsapp)) {
+if(!confirm('Remover o WhatsApp salvo de ' + op.nome + '?')) { document.getElementById('crud-op-whatsapp').value = formatarWhatsApp(op.whatsapp); document.getElementById('btn-remover-whatsapp-crud').style.display = 'flex'; return; }
+salvarWhatsAppOperador(op, '');
+mostrarToast('WhatsApp removido do cadastro.');
+}
+}
+
+function limparFormOperador() { document.getElementById('crud-op-id').value = ""; document.getElementById('crud-op-id').removeAttribute('readonly'); document.getElementById('crud-op-nome').value = ""; document.getElementById('crud-op-np').value = ""; document.getElementById('crud-op-whatsapp').value = ""; document.getElementById('crud-op-whatsapp-erro').style.display = 'none'; document.getElementById('btn-remover-whatsapp-crud').style.display = 'none'; document.getElementById('btn-cancelar-edit').style.display = "none"; }
 
 function salvarOperadorCRUD() {
 
@@ -3373,11 +3570,21 @@ const id = parseInt(document.getElementById('crud-op-id').value); const nome = d
 
 if(!id || !nome){ alert('Preencha ID e Nome'); return; }
 
+const whatsappDigitado = document.getElementById('crud-op-whatsapp').value.trim();
+const whatsapp = whatsappDigitado ? normalizarWhatsApp(whatsappDigitado) : '';
+if(whatsappDigitado && !whatsapp){
+const erro = document.getElementById('crud-op-whatsapp-erro');
+erro.innerText = 'Confira o WhatsApp: precisa do DDD + número, ex.: (11) 98765-4321. Ou apague o campo para salvar sem WhatsApp.';
+erro.style.display = 'block';
+document.getElementById('crud-op-whatsapp').focus();
+return;
+}
+
 const idx = baseOperadoresLocal.findIndex(o => o.id === id);
 
 const statusAtual = idx >= 0 ? (baseOperadoresLocal[idx].status || 'Ativa') : 'Ativa';
 
-const novoOp = { id, nome, np: document.getElementById('crud-op-np').value.trim(), maquina: document.getElementById('crud-op-maquina').value, status: statusAtual };
+const novoOp = { id, nome, np: document.getElementById('crud-op-np').value.trim(), maquina: document.getElementById('crud-op-maquina').value, status: statusAtual, whatsapp };
 
 if(idx >= 0) baseOperadoresLocal[idx] = novoOp; else baseOperadoresLocal.push(novoOp);
 
