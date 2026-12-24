@@ -1553,18 +1553,54 @@ const firebaseConfig = {
     messagingSenderId: "382613220370",
     appId: "1:382613220370:web:dff5fdf0e8736380487ccb"
 };
-if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
-const firestore = firebase.firestore();
-// Login anônimo: dá identidade mínima ao aparelho, exigida pelas regras do Firestore
-// (mesmo padrão já usado no Abastecimento). Não pede nada do usuário.
-firebase.auth().signInAnonymously().catch(err => console.warn('Falha no login anônimo do Firebase:', err));
+// Se a biblioteca do Firebase não carregar (sem sinal na primeira abertura,
+// bloqueio de rede etc.), o app NÃO pode morrer calado: ele segue funcionando
+// neste aparelho (menu, cadastro e auditorias locais) e avisa em português
+// simples, com botão para tentar de novo. Só a sincronização fica esperando.
+let firestore = null;
+function mostrarAvisoSemSinal() {
+    let aviso = document.getElementById('aviso-sem-sinal');
+    if (!aviso) {
+        aviso = document.createElement('div');
+        aviso.id = 'aviso-sem-sinal';
+        aviso.setAttribute('role', 'alert');
+        aviso.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom, 0px));z-index:500;max-width:576px;margin:0 auto;background:#7A4A00;color:#fff;border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:15px;line-height:1.45;';
+        aviso.innerHTML = '<strong>Sem sinal agora.</strong><br>Você pode continuar usando o app neste aparelho. A sincronização volta quando tiver internet.<div style="display:flex;gap:10px;margin-top:12px;"><button type="button" id="btn-tentar-de-novo" style="flex:1;min-height:52px;border:none;border-radius:10px;background:#fff;color:#7A4A00;font-size:16px;font-weight:800;cursor:pointer;">Tentar de novo</button><button type="button" id="btn-usar-sem-sinal" style="flex:1;min-height:52px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font-size:16px;font-weight:800;cursor:pointer;">Usar sem sinal</button></div>';
+        document.body.appendChild(aviso);
+        document.getElementById('btn-tentar-de-novo').onclick = function () {
+            if (typeof formularioEmPreenchimento === 'function' && formularioEmPreenchimento() &&
+                !confirm('Há uma auditoria sendo preenchida que ainda NÃO foi gravada. Se tentar de novo agora, o que foi digitado será perdido.\n\nTentar mesmo assim?')) return;
+            location.reload();
+        };
+        document.getElementById('btn-usar-sem-sinal').onclick = function () { aviso.remove(); };
+    }
+    aviso.style.display = 'block';
+}
+try {
+    if (typeof firebase === 'undefined' || !firebase.initializeApp || !firebase.firestore) {
+        throw new Error('Biblioteca do Firebase não carregou');
+    }
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+    firestore = firebase.firestore();
+    // Login anônimo: dá identidade mínima ao aparelho, exigida pelas regras do Firestore
+    // (mesmo padrão já usado no Abastecimento). Não pede nada do usuário.
+    // Se só o login falhar, a sincronização ainda é tentada do mesmo jeito de antes.
+    try {
+        firebase.auth().signInAnonymously().catch(err => console.warn('Falha no login anônimo do Firebase:', err));
+    } catch (errAuth) { console.warn('Login anônimo indisponível:', errAuth); }
+    if (!navigator.onLine) mostrarAvisoSemSinal();
+} catch (errFirebase) {
+    console.warn('Firebase indisponível (sem sinal?): o app segue local neste aparelho.', errFirebase);
+    firestore = null;
+    mostrarAvisoSemSinal();
+}
 const COL_INSPECOES = 'qualidade_inspecoes';
 const COL_OPERADORES = 'qualidade_operadores';
 const COL_MAQUINAS = 'qualidade_maquinas';
 const COL_PERIODOS = 'qualidade_periodos';
 // Versão só informativa (aparece em Configurações > Atualização do App). A detecção de versão nova
 // NÃO depende dela: o app compara o próprio código com o publicado no servidor.
-const APP_VERSAO = '2.1.1';
+const APP_VERSAO = '2.1.2';
 
 
 
@@ -2770,9 +2806,10 @@ function registrarExclusaoNuvem(col, id) {
     const lista = getExclusoesPendentes();
     if(!lista.some(x => x.col === col && String(x.id) === String(id))) lista.push({ col, id: String(id) });
     setExclusoesPendentes(lista);
-    if(navigator.onLine && db) processarExclusoesPendentes().catch(err => console.warn('Exclusão na nuvem ficou na fila:', err));
+    if(navigator.onLine && db && firestore) processarExclusoesPendentes().catch(err => console.warn('Exclusão na nuvem ficou na fila:', err));
 }
 async function processarExclusoesPendentes() {
+    if(!firestore) return; // fica na fila para o próximo sync com sinal
     for(const item of getExclusoesPendentes()) {
         try {
             await firestore.collection(item.col).doc(item.id).delete();
@@ -2889,6 +2926,8 @@ async function pullMaquinasDaNuvem() {
 
 let syncEmAndamento = false, syncPedidoDuranteExecucao = false;
 async function sincronizarComNuvem(silent = false) {
+    // Sem a biblioteca do Firebase (sem sinal ao abrir): avisa e segue local.
+    if(!firestore) { mostrarAvisoSemSinal(); return; }
     // Fila simples: se já há um sync rodando, agenda UM novo para logo depois (nada se perde)
     if(!db) return; // banco local ainda abrindo (ex.: internet voltou logo ao abrir o app)
     if(syncEmAndamento) { syncPedidoDuranteExecucao = true; return; }
@@ -2929,8 +2968,9 @@ async function executarSincronizacao(silent = false) {
         if(!silent) alert("Sucesso! Sincronização com o Firebase concluída." + (qtdEnviada > 0 ? ` (${qtdEnviada} avaliação(ões) enviada(s))` : ''));
         else mostrarToast("Dados atualizados com a nuvem!");
     } catch(err) {
-        if(!silent) alert("Ocorreu um erro de conexão. Verifique a sua internet.");
-        else mostrarToast("Erro ao sincronizar. O App tentará mais tarde.");
+        mostrarAvisoSemSinal();
+        if(!silent) alert("Sem sinal agora. Confira a internet e tente de novo. Suas auditorias continuam salvas neste aparelho.");
+        else mostrarToast("Sem sinal agora. O app tentará sincronizar mais tarde.");
         console.error('Erro na sincronização com Firebase:', err);
     } finally {
         if(btn) { btn.innerHTML = textoOriginal; btn.style.opacity = "1"; btn.disabled = false; }
@@ -3677,11 +3717,11 @@ document.getElementById('page-op-lista-inspecoes').innerHTML = htmlStr || "<p st
 if(chartOpInstancia) chartOpInstancia.destroy();
 
 const chartOpWrap = document.getElementById('graficoEvolucaoOperador').parentElement;
-if(val.length < 2) {
+if(val.length < 2 || typeof Chart === 'undefined') {
     document.getElementById('graficoEvolucaoOperador').style.display = 'none';
     let msgOp = chartOpWrap.querySelector('.chart-empty-msg');
     if(!msgOp) { msgOp = document.createElement('div'); msgOp.className = 'chart-empty-msg'; chartOpWrap.appendChild(msgOp); }
-    msgOp.innerText = val.length === 0 ? 'Ainda não há avaliações registradas para este operador.' : 'Apenas 1 avaliação registrada — o gráfico de evolução aparece a partir da 2ª.';
+    msgOp.innerText = typeof Chart === 'undefined' ? 'Gráfico indisponível sem sinal. Os dados abaixo continuam valendo.' : (val.length === 0 ? 'Ainda não há avaliações registradas para este operador.' : 'Apenas 1 avaliação registrada — o gráfico de evolução aparece a partir da 2ª.');
     msgOp.style.display = 'flex';
 } else {
     document.getElementById('graficoEvolucaoOperador').style.display = 'block';
@@ -3727,11 +3767,11 @@ document.getElementById('page-maq-lista-inspecoes').innerHTML = htmlStr || "<p s
 if(chartMaqInstancia) chartMaqInstancia.destroy();
 
 const chartMaqWrap = document.getElementById('graficoEvolucaoMaquina').parentElement;
-if(val.length < 2) {
+if(val.length < 2 || typeof Chart === 'undefined') {
     document.getElementById('graficoEvolucaoMaquina').style.display = 'none';
     let msgMaq = chartMaqWrap.querySelector('.chart-empty-msg');
     if(!msgMaq) { msgMaq = document.createElement('div'); msgMaq.className = 'chart-empty-msg'; chartMaqWrap.appendChild(msgMaq); }
-    msgMaq.innerText = val.length === 0 ? 'Ainda não há avaliações registradas para esta máquina.' : 'Apenas 1 avaliação registrada — o gráfico de performance aparece a partir da 2ª.';
+    msgMaq.innerText = typeof Chart === 'undefined' ? 'Gráfico indisponível sem sinal. Os dados abaixo continuam valendo.' : (val.length === 0 ? 'Ainda não há avaliações registradas para esta máquina.' : 'Apenas 1 avaliação registrada — o gráfico de performance aparece a partir da 2ª.');
     msgMaq.style.display = 'flex';
 } else {
     document.getElementById('graficoEvolucaoMaquina').style.display = 'block';
@@ -4013,22 +4053,57 @@ setInterval(() => { if (document.visibilityState === 'visible') verificarAtualiz
 </script>
 
 <script>
-// Contador anônimo de acessos FonTech: só app, tela, versão e hora.
-// Sem nome, sem dado pessoal. Se falhar ou estiver sem sinal, o app segue normal.
+// Contador anônimo de acessos FonTech: só app, tela, versão, hora e,
+// quando o aparelho foi marcado pelo Joao no Painel FonTech, a marca
+// "casa" (sem nome, sem dado pessoal, nada visível no app).
+// Se falhar, o app segue normal.
 (function () {
   try {
-    var chave = "fontech-ping-qualidade-sp3-inspecao";
+    var params = new URLSearchParams(location.search);
+    var marca = params.get("fontech-casa");
+    if (marca === "1") localStorage.setItem("fontech-casa", "1");
+    if (marca === "0") localStorage.removeItem("fontech-casa");
+    var tour = params.get("fontech-tour");
+    var ROTA={
+      "barbearia":{url:"https://fontech-barbearia-demo.vercel.app/",depois:"tecpar"},
+      "tecpar":{url:"https://tecpar-frota.web.app/",depois:"dona-maria"},
+      "dona-maria":{url:"https://delicias-dona-maria.web.app/",depois:"etiquetas"},
+      "etiquetas":{url:"https://fontech-etiquetas.web.app/operador.html",depois:"qualidade"},
+      "qualidade":{url:"https://qualidade-sp3.web.app/",depois:"fim"},
+      "fim":{url:"https://fontech-analise.web.app/?marcado=",depois:null}
+    };
+    if (tour && ROTA[tour]) {
+      var destino = ROTA[tour].url;
+      if (tour === "fim") destino += (marca === "0" ? "0" : "1");
+      if (ROTA[tour].depois) {
+        destino += "?fontech-casa=" + (marca === "0" ? "0" : "1") +
+          "&fontech-tour=" + ROTA[tour].depois;
+      }
+      setTimeout(function () { location.replace(destino); }, 900);
+    } else if (marca !== null && history.replaceState) {
+      params.delete("fontech-casa");
+      var resto = params.toString();
+      history.replaceState(null, "", location.pathname + (resto ? "?" + resto : "") + location.hash);
+    }
+    var tela = "inspecao";
+    if (!tela) return;
+    var chave = "fontech-ping-qualidade-sp3-" + tela;
     var ultimo = Number(sessionStorage.getItem(chave) || 0);
     if (Date.now() - ultimo < 5 * 60 * 1000) return;
     sessionStorage.setItem(chave, String(Date.now()));
-    var url = "https://firestore.googleapis.com/v1/projects/fontech-analise/databases/(default)/documents/pings";
-    var corpo = JSON.stringify({ fields: {
+    var fields = {
       app: { stringValue: "qualidade-sp3" },
-      tela: { stringValue: "inspecao" },
-      versao: { stringValue: "2.1.1" },
+      tela: { stringValue: tela },
+      versao: { stringValue: "2.1.2" },
       hora: { timestampValue: new Date().toISOString() }
-    }});
-    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo, keepalive: true }).catch(function () {});
+    };
+    if (localStorage.getItem("fontech-casa") === "1") {
+      fields.casa = { booleanValue: true };
+    }
+    fetch("https://firestore.googleapis.com/v1/projects/fontech-analise/databases/(default)/documents/pings", {
+      method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true,
+      body: JSON.stringify({ fields: fields })
+    }).catch(function () {});
   } catch (e) { /* silêncio */ }
 })();
 </script>
