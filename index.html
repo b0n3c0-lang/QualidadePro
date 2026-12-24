@@ -4012,6 +4012,27 @@ setInterval(() => { if (document.visibilityState === 'visible') verificarAtualiz
 
 </script>
 
+<script>
+// Contador anônimo de acessos FonTech: só app, tela, versão e hora.
+// Sem nome, sem dado pessoal. Se falhar ou estiver sem sinal, o app segue normal.
+(function () {
+  try {
+    var chave = "fontech-ping-qualidade-sp3-inspecao";
+    var ultimo = Number(sessionStorage.getItem(chave) || 0);
+    if (Date.now() - ultimo < 5 * 60 * 1000) return;
+    sessionStorage.setItem(chave, String(Date.now()));
+    var url = "https://firestore.googleapis.com/v1/projects/fontech-analise/databases/(default)/documents/pings";
+    var corpo = JSON.stringify({ fields: {
+      app: { stringValue: "qualidade-sp3" },
+      tela: { stringValue: "inspecao" },
+      versao: { stringValue: "2.1.1" },
+      hora: { timestampValue: new Date().toISOString() }
+    }});
+    fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: corpo, keepalive: true }).catch(function () {});
+  } catch (e) { /* silêncio */ }
+})();
+</script>
+
 </body>
 
 </html>
