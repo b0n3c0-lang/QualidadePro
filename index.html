@@ -1582,12 +1582,33 @@ try {
     }
     if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
     firestore = firebase.firestore();
-    // Login anônimo: dá identidade mínima ao aparelho, exigida pelas regras do Firestore
-    // (mesmo padrão já usado no Abastecimento). Não pede nada do usuário.
-    // Se só o login falhar, a sincronização ainda é tentada do mesmo jeito de antes.
-    try {
-        firebase.auth().signInAnonymously().catch(err => console.warn('Falha no login anônimo do Firebase:', err));
-    } catch (errAuth) { console.warn('Login anônimo indisponível:', errAuth); }
+    // Login embutido (anônimo): sessão guardada no aparelho, renovação automática,
+    // nenhuma tela/campo de login para quem usa no campo. A sincronização espera
+    // a sessão; sem sinal o app segue local e sincroniza quando o sinal volta.
+    window.__sessaoEmbutida = (async function garantirSessaoEmbutida() {
+        try {
+            const auth = firebase.auth();
+            try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch (e) {}
+            if (auth.currentUser) return auth.currentUser;
+            const usuario = await new Promise(resolve => {
+                const parar = auth.onAuthStateChanged(u => { parar(); resolve(u); }, () => resolve(null));
+                setTimeout(() => resolve(auth.currentUser), 4000);
+            });
+            if (usuario) return usuario;
+            const cred = await auth.signInAnonymously();
+            return cred.user;
+        } catch (err) {
+            console.warn('Sessão embutida aguardando sinal:', err);
+            return null;
+        }
+    })();
+    window.addEventListener('online', () => {
+        if (firebase.auth && !firebase.auth().currentUser) {
+            firebase.auth().signInAnonymously()
+                .then(() => { if (typeof sincronizarComNuvem === 'function') sincronizarComNuvem(true); })
+                .catch(err => console.warn('Sessão embutida aguardando sinal:', err));
+        }
+    });
     if (!navigator.onLine) mostrarAvisoSemSinal();
 } catch (errFirebase) {
     console.warn('Firebase indisponível (sem sinal?): o app segue local neste aparelho.', errFirebase);
@@ -1600,7 +1621,7 @@ const COL_MAQUINAS = 'qualidade_maquinas';
 const COL_PERIODOS = 'qualidade_periodos';
 // Versão só informativa (aparece em Configurações > Atualização do App). A detecção de versão nova
 // NÃO depende dela: o app compara o próprio código com o publicado no servidor.
-const APP_VERSAO = '2.1.2';
+const APP_VERSAO = '2.1.3';
 
 
 
@@ -2946,6 +2967,7 @@ async function executarSincronizacao(silent = false) {
     if(silent) mostrarToast("⏳ A sincronizar dados em segundo plano...");
 
     try {
+        if (window.__sessaoEmbutida) await window.__sessaoEmbutida;
         await processarExclusoesPendentes();
         const qtdEnviada = await pushInspecoesPendentes();
         await pushOperadoresPendentes();
@@ -4094,7 +4116,7 @@ setInterval(() => { if (document.visibilityState === 'visible') verificarAtualiz
     var fields = {
       app: { stringValue: "qualidade-sp3" },
       tela: { stringValue: tela },
-      versao: { stringValue: "2.1.2" },
+      versao: { stringValue: "2.1.3" },
       hora: { timestampValue: new Date().toISOString() }
     };
     if (localStorage.getItem("fontech-casa") === "1") {
